@@ -1,0 +1,16 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Dot test</title><style>body{margin:0;background:#050608;color:#ddd;font:14px/1.3 sans-serif}#g{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:12px}figure{margin:0;text-align:center}canvas{width:100%}figcaption{margin-top:4px}#k{padding:0 12px 12px;display:flex;gap:14px}#k i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}</style></head><body><div id="g"></div><div id="k"></div><script>
+const C={nam:'#f2994a',sam:'#eb5757',eur:'#56ccf2',afr:'#f2c94c',ara:'#bb6bd9',ind:'#27ae60',aus:'#2f80ed',ant:'#e0e0e0'};
+const N={nam:'N America',sam:'S America',eur:'Eurasia',afr:'Africa',ara:'Arabia',ind:'India',aus:'Australia',ant:'Antarctica'};
+fetch('../data/dots.json').then(r=>r.json()).then(d=>{
+ const S=360,r=S/2-6,R=Math.PI/180;
+ d.ages.forEach(t=>{
+  const P=d.pos[t],ok=P.filter(Boolean),l0=Math.atan2(ok.reduce((a,p)=>a+Math.sin(p[0]*R),0),ok.reduce((a,p)=>a+Math.cos(p[0]*R),0))/R,f0=15*R;
+  const f=document.createElement('figure'),c=document.createElement('canvas');c.width=c.height=S;f.append(c);
+  f.insertAdjacentHTML('beforeend',`<figcaption>${t?t+' Mya':'Today'}</figcaption>`);g.append(f);
+  const x=c.getContext('2d');x.strokeStyle='#2a2d33';x.beginPath();x.arc(S/2,S/2,r,0,7);x.stroke();
+  P.forEach((p,i)=>{if(!p)return;const la=p[1]*R,lo=(p[0]-l0)*R,cz=Math.sin(f0)*Math.sin(la)+Math.cos(f0)*Math.cos(la)*Math.cos(lo);
+   const px=S/2+r*Math.cos(la)*Math.sin(lo),py=S/2-r*(Math.cos(f0)*Math.sin(la)-Math.sin(f0)*Math.cos(la)*Math.cos(lo));
+   x.globalAlpha=cz>0?.95:.12;x.fillStyle=C[d.reg[i]];x.beginPath();x.arc(px,py,1.6,0,7);x.fill()});
+ });
+ k.innerHTML=Object.keys(C).map(c=>`<span><i style="background:${C[c]}"></i>${N[c]}</span>`).join('');
+});</script></body></html>

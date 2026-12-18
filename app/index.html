@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ancient dots</title>
+<meta name="claude:search" content="Interactive dot globe of Earth's land through the last 500 million years. Every dot is a piece of today's land traced back with a plate model, so you drag a timeline and watch, on a globe or a flat equal-area map, continents split, drift and gather into Pangaea. Light blue dots show shallow seas at each age. Tap a dot or pick a city to pin it and see the path it travelled. Motion tails and drift-speed bars per continent. Paleogeography, continental drift, ancient Earth map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0b0d;--sea:#12161b;--ink:#ece8e1;--dim:#8b8a86;--line:#262a30;--acc:#ff6f59}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(420px,calc(100vh - 300px)) auto;min-height:100%;padding:16px max(16px,3vw) 12px;gap:8px 24px}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px}
+h1{font-size:15px;font-weight:600;margin:0;color:var(--dim)}
+#age{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:700;margin:0}
+#era{color:var(--dim);font-size:17px}#ev{color:var(--acc);font-size:17px}
+#stage{position:relative;min-height:320px}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)}
+aside{display:flex;flex-direction:column;gap:12px;grid-row:2/4;grid-column:2;contain:size;overflow:auto}
+aside h2{font-size:15px;font-weight:600;margin:0 0 6px;color:var(--dim)}
+#pin{background:#14171c;border:1px solid var(--line);padding:14px}
+#pin b{display:block;font-size:20px;line-height:1.2;margin-bottom:6px}
+#pin p{margin:4px 0;font-size:15px}
+#pin .k{color:var(--dim)}
+#spd button{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2.6em;align-items:center;gap:8px;width:100%;min-height:24px;border:0;padding:0 4px;text-align:left;font-size:14px}
+#spd button[aria-pressed]{color:var(--ink);border:0}#spd button[aria-pressed=false]{opacity:.35}
+#spd i{display:block;height:10px}
+#spd span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#places{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);min-height:40px;padding:0 10px}
+.row{display:flex;gap:6px}.row button{min-height:34px;padding:0 9px;font-size:14px;flex:auto}
+button{white-space:nowrap;font:inherit;font-size:15px;color:var(--ink);background:transparent;border:1px solid var(--line);min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.note{font-size:13px;color:var(--dim);margin:0}
+.note a{color:var(--dim)}
+footer{grid-column:1}
+#ctl{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#ctl .sp{flex:1}
+#tl{position:relative}
+#bands,#ticks{position:relative;height:26px}
+#bands div{position:absolute;top:0;bottom:0;border-left:1px solid var(--bg);font-size:13px;line-height:26px;padding-left:5px;overflow:hidden;white-space:nowrap;color:#0a0b0d}
+#ticks{height:54px}
+#ticks span::after{content:attr(data-s);display:none}
+#ticks span{position:absolute;top:0;font-size:13px;color:var(--dim);white-space:nowrap;transform:translateX(-50%);padding-top:10px;border-left:0}
+#ticks i{font-style:normal}
+#ticks span::before{content:"";position:absolute;left:50%;top:0;height:8px;border-left:1px solid var(--dim)}
+#ticks span.e{color:var(--acc)}#ticks span.e::before{border-color:var(--acc)}
+#t{width:100%;margin:6px 0;accent-color:var(--acc);height:28px}
+@media(max-width:820px){
+ main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(340px,60vh) auto auto;height:auto}aside{grid-row:auto;grid-column:auto}
+ aside{order:3;contain:none;overflow:visible}footer{order:2}
+ body.flat main{grid-template-rows:auto calc((100vw - 32px)/2.05 + 16px) auto auto}body.flat #stage{min-height:0}
+ #ticks span.m{display:none}#ticks i{display:none}#ticks span::after{display:inline}
+}
+@media(prefers-reduced-motion:reduce){#play{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Ancient dots</h1><p id="age">Today</p><span id="era">Quaternary</span><span id="ev"></span></header>
+<div id="stage"><canvas id="cv" aria-label="Globe of land dots. Drag to turn or pan, tap a dot to pin it."></canvas><div id="load">Loading land dots…</div></div>
+<aside>
+ <section id="pin"><b>Tap any dot</b><p class="k">Each dot is a piece of today's land. Pin one to follow it back through time.</p></section>
+ <section><h2><label for="places">Pin a place</label></h2><select id="places"></select></section>
+ <section><h2>View</h2><div class="row"><button id="follow" aria-pressed="true">Follow land</button><button id="flat" aria-pressed="false">Flat map</button><button id="seas" aria-pressed="true">Shallow seas</button></div></section>
+ <section><h2>Paths</h2><div id="pm" class="row" title="Tails: last 60 million years, longer tail = faster drift"><button data-m="off" aria-pressed="true">Off</button><button data-m="tails" aria-pressed="false">Tails</button><button data-m="whole" aria-pressed="false">Whole</button></div></section>
+ <section><h2>Drift speed now, cm per year</h2><div id="spd" title="Average over the next 10 million years toward today. Tap a row to show or hide its paths."></div></section>
+ <p class="note">Dot positions: PALEOMAP plate model (C. R. Scotese, CC BY 4.0) through the GPlates web service, sampled at 22 ages and blended between them. Colours mark today's continents. Faint light blue dots are shallow sea, 0 to 200 m deep, from the PALEOMAP PaleoDEMs (Scotese &amp; Wright 2018, CC BY 4.0); land dots turn light blue where that sea covered them. Darker ground is deep ocean. Event dates are approximate. Dots with no position at an age are left out.</p>
+</aside>
+<footer>
+ <div id="ctl"><button id="prev" aria-label="Previous step">◀</button><button id="play">Play to today</button><button id="next" aria-label="Next step">▶</button><span class="sp"></span><span class="note" id="cnt"></span></div>
+ <div id="tl">
+  <div id="bands"></div>
+  <input id="t" type="range" min="0" max="500" step="1" value="500" aria-label="Millions of years ago">
+  <div id="ticks"></div>
+ </div>
+</footer>
+</main>
+<script>
+{
+const MAX=500,R=Math.PI/180;
+const SHALLOW='#8fd3f4';
+const REG=[['N America','#f2994a'],['S America','#e8615a'],['Eurasia','#3f68df','#9db4f5'],['Africa','#efc84f'],['Arabia','#b779d6'],['India','#3fb27a'],['Australia','#e58fb6'],['Antarctica','#d8d8d8']];
+const ERAS=[[539,485,'Cambrian','#7fa56f'],[485,444,'Ordovician','#2fa48c'],[444,419,'Silurian','#a6dcc0'],[419,359,'Devonian','#c99a5b'],[359,299,'Carboniferous','#6fa3a0'],[299,252,'Permian','#e3694f'],[252,201,'Triassic','#9a5fa8'],[201,145,'Jurassic','#3fb0d8'],[145,66,'Cretaceous','#8fc65a'],[66,23,'Paleogene','#f4a460'],[23,2.6,'Neogene','#f5d33f'],[2.6,0,'Quaternary','#f7ef9a']];
+// approximate dates; m = hidden on narrow screens
+// [age, label, short label, extinction, row, hide on phone, note]
+const EV=[[444,'End-Ordovician extinction','',1,0,1,'about 85% of sea species lost'],[372,'Late Devonian extinction','',1,1,1,'reef life collapses'],[335,'Pangaea forms','Pangaea',0,0,0,'the continents gather into one'],[252,'Great Dying','Great Dying',1,1,0,'about 90% of sea species lost'],[201,'Pangaea starts to split','Split',0,0,0,'the Atlantic begins to open'],[66,'Dinosaurs end','K–Pg',1,1,0,'asteroid impact, non-bird dinosaurs gone'],[50,'India meets Asia','',0,0,1,'the Himalaya start to rise']];
+const PLACES=[['Jakarta',106.8,-6.2],['London',-0.1,51.5],['New York',-74,40.7],['São Paulo',-46.6,-23.5],['Cape Town',18.4,-33.9],['Mumbai',72.9,19.1],['Sydney',151.2,-33.9],['Tokyo',139.7,35.7]];
+
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d'),T=$('t');
+let D,N=0,AG=[],V=[],ok=[];           // V[k] = Float32Array xyz per dot at age AG[k]
+let age=0,view={lon:20,lat:15},tgt=null,follow=true,flat=false,seas=true,SEA=[],WET=[],FX,seaA,wetN,pin=-1,paths='off',shown=REG.map(()=>true),playing=0,W=0,H=0,dpr=1;
+const S=window.claude?.hot?.data||{};
+
+const on=(m,i)=>m[i>>3]>>(i&7)&1;
+const xyz=(lo,la)=>[Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la)];
+const ll=v=>[Math.atan2(v[1],v[0])/R,Math.asin(Math.max(-1,Math.min(1,v[2])))/R];
+
+// marks
+$('bands').innerHTML=ERAS.filter(e=>e[1]<MAX).map(([a,b,n,c])=>{const L=(MAX-Math.min(a,MAX))/MAX*100,w=(Math.min(a,MAX)-b)/MAX*100;return `<div style="left:${L}%;width:${w}%;background:${c}" title="${n}">${n}</div>`}).join('');
+$('ticks').innerHTML=EV.map(([a,n,sh,e,r,m])=>`<span class="${e?'e':''} ${m?'m':''}" style="left:${(MAX-a)/MAX*100}%;top:${r*22}px" data-s="${sh}"><i>${n}</i></span>`).join('');
+$('places').innerHTML='<option value="">None</option>'+PLACES.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
+
+// load with progress
+(async()=>{
+ const r=await fetch('dots.json'),rd=r.body.getReader(),parts=[];let n=0;
+ for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$('load').textContent=`Loading land dots… ${(n/1e6).toFixed(1)} MB`}
+ D=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+ AG=D.ages;N=D.reg.length;
+ const bits=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+ SEA=D.sea.map(bits);WET=D.wet.map(bits);
+ const M=D.seaN,g=Math.PI*(3-Math.sqrt(5));FX=new Float32Array(M*3);   // fixed shelf-sea grid
+ for(let i=0;i<M;i++){const z=1-2*(i+.5)/M,r=Math.sqrt(1-z*z),a=i*g;FX.set([r*Math.cos(a),r*Math.sin(a),z],3*i)}
+ for(const f of D.pos){const v=new Float32Array(N*3),o=new Uint8Array(N);
+  for(let i=0;i<N;i++){const a=f[2*i],b=f[2*i+1];if(a===9999)continue;o[i]=1;const p=xyz(a/10*R,b/10*R);v.set(p,3*i)}
+  V.push(v);ok.push(o)}
+ $('load').remove();
+ if(S.age!=null){age=S.age;view=S.view||view;follow=S.follow!==false;pin=S.pin??-1;flat=!!S.flat;document.body.classList.toggle('flat',flat)}else age=0;
+ {const h=+(location.hash.match(/t=?(\d+)/)||[])[1];if(h>=0&&/t=?\d/.test(location.hash))age=Math.min(MAX,h)}   // deep link #t=<Ma>
+ $('flat').setAttribute('aria-pressed',flat);
+ T.value=MAX-age;$('follow').setAttribute('aria-pressed',follow);
+ setAge(age,true);resize();requestAnimationFrame(loop);
+})().catch(e=>{$('load').textContent='Could not load the dots: '+e.message});
+
+// position of dot i at age t (blended), or null
+function at(i,t){
+ let k=AG.findIndex(a=>a>=t);if(k<0)k=AG.length-1;
+ const k0=Math.max(0,AG[k]===t?k:k-1),k1=k,a0=AG[k0],a1=AG[k1],w=a1===a0?0:(t-a0)/(a1-a0);
+ const o0=ok[k0][i],o1=ok[k1][i];
+ if(!o0&&!o1)return null;
+ const A=V[k0],B=V[k1],j=3*i;
+ if(!o1)return w<.5?[A[j],A[j+1],A[j+2],1-2*w]:null;   // fades out
+ if(!o0)return w>.5?[B[j],B[j+1],B[j+2],2*w-1]:null;
+ const x=A[j]+(B[j]-A[j])*w,y=A[j+1]+(B[j+1]-A[j+1])*w,z=A[j+2]+(B[j+2]-A[j+2])*w,m=Math.hypot(x,y,z)||1;
+ return [x/m,y/m,z/m,1];
+}
+let P=[];   // current positions
+function setAge(t,snap){
+ age=Math.max(0,Math.min(MAX,t));
+ P=Array.from({length:N},(_,i)=>at(i,age));
+ {let k=AG.findIndex(a=>a>=age);if(k<0)k=AG.length-1;const k0=Math.max(0,AG[k]===age?k:k-1),w=AG[k]===AG[k0]?0:(age-AG[k0])/(AG[k]-AG[k0]);
+  seaA=new Float32Array(D.seaN);for(let j=0;j<D.seaN;j++)seaA[j]=(1-w)*on(SEA[k0],j)+w*on(SEA[k],j);
+  wetN=new Uint8Array(N);for(let i=0;i<N;i++)wetN[i]=(1-w)*on(WET[k0],i)+w*on(WET[k],i)>=.5}
+ const yr=Math.round(age);
+ $('age').textContent=yr?`${yr} million years ago`:'Today';
+ const e=ERAS.find(e=>age<=e[0]&&age>=e[1])||ERAS[ERAS.length-1];
+ $('era').textContent=e[2]+' period';
+ const ev=EV.find(v=>Math.abs(v[0]-age)<=8);$('ev').textContent=ev?`${ev[1]}: ${ev[6]}`:'';
+ $('cnt').textContent=`${P.filter(Boolean).length.toLocaleString()} of ${N.toLocaleString()} dots placed`;
+ if(follow){let s=[0,0,0];for(const p of P)if(p){s[0]+=p[0];s[1]+=p[1];s[2]+=p[2]}
+  const[lo,la]=ll(s);tgt={lon:lo,lat:Math.max(-60,Math.min(60,la))};
+  if(snap||matchMedia('(prefers-reduced-motion:reduce)').matches)view={...tgt}}
+ info();speeds();save();
+}
+
+function resize(){dpr=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr}
+new ResizeObserver(resize).observe(cv);
+
+// projection: rotate so view centre faces us
+// Equal Earth projection (Savric, Patterson, Jenny 2018): x within ±2.7066, y within ±1.3173
+function ee(l,f){const t=Math.asin(Math.sqrt(3)/2*Math.sin(f)),t2=t*t,t6=t2*t2*t2;
+ return[2*Math.sqrt(3)*l*Math.cos(t)/(3*(9*.003796*t6*t2+7*.000893*t6+3*-.081106*t2+1.340264)),t*(.003796*t6*t2+.000893*t6-.081106*t2+1.340264)]}
+function proj(p){
+ if(flat){const[lo,la]=ll(p),l=((lo-view.lon+540)%360)-180,q=ee(l*R,la*R);return[q[0],q[1],1]}
+ const lo=view.lon*R,la=view.lat*R,cl=Math.cos(lo),sl=Math.sin(lo),cf=Math.cos(la),sf=Math.sin(la);
+ const x1=p[0]*cl+p[1]*sl,y1=-p[0]*sl+p[1]*cl;          // spin about z
+ const d=x1*cf+p[2]*sf,u=y1,v=-x1*sf+p[2]*cf;             // tilt
+ return[u,v,d];
+}
+const rad=()=>Math.min(W,H)/2-8,mk=()=>Math.min((W-16)/5.4132,(H-16)/2.6346);
+function scr(q){const r=flat?mk():rad();return[W/2+q[0]*r,H/2-q[1]*r]}
+const jump=(pen,a)=>pen&&flat&&Math.abs(a-jump.x)>W/3;   // map edge: lift the pen
+
+function lat(phi,col,w,dash){   // latitude ring
+ cx.beginPath();let pen=0;
+ for(let l=0;l<=360;l+=3){const q=proj(xyz(l*R,phi*R));if(q[2]<0){pen=0;continue}const[s,t]=scr(q);pen&&!jump(pen,s)?cx.lineTo(s,t):cx.moveTo(s,t);jump.x=s;pen=1}
+ cx.setLineDash(dash||[]);cx.strokeStyle=col;cx.lineWidth=w;cx.stroke();cx.setLineDash([]);
+}
+
+function trail(i,col,w){
+ const pts=AG.map((a,k)=>ok[k][i]?[a,V[k].subarray(3*i,3*i+3)]:null).filter(Boolean);
+ cx.beginPath();let pen=0;
+ for(let n=0;n<pts.length-1;n++)for(let s=0;s<=8;s++){       // great-circle-ish segments
+  const A=pts[n][1],B=pts[n+1][1],w2=s/8,x=A[0]+(B[0]-A[0])*w2,y=A[1]+(B[1]-A[1])*w2,z=A[2]+(B[2]-A[2])*w2,m=Math.hypot(x,y,z)||1;
+  const q=proj([x/m,y/m,z/m]);if(q[2]<0){pen=0;continue}const[a,b]=scr(q);pen&&!jump(pen,a)?cx.lineTo(a,b):cx.moveTo(a,b);jump.x=a;pen=1}
+ cx.strokeStyle=col;cx.lineWidth=w;cx.stroke();
+ return pts;
+}
+
+function draw(){
+ cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+ const r=rad();
+ cx.fillStyle='#14171b';cx.beginPath();
+ if(flat){const k=mk();for(let f=-90;f<=90;f+=3){const q=ee(Math.PI,f*R);cx.lineTo(W/2+q[0]*k,H/2-q[1]*k)}for(let f=90;f>=-90;f-=3){const q=ee(-Math.PI,f*R);cx.lineTo(W/2+q[0]*k,H/2-q[1]*k)}}
+ else cx.arc(W/2,H/2,r,0,7);
+ cx.fill();
+ if(seas){   // shallow sea as one soft fill: overlapping discs on an offscreen layer, then one opacity
+  const sc=draw.sc||(draw.sc=document.createElement('canvas'));if(sc.width!==cv.width||sc.height!==cv.height){sc.width=cv.width;sc.height=cv.height}sx0:{}const sx=sc.getContext("2d");sx.setTransform(1,0,0,1,0,0);sx.clearRect(0,0,sc.width,sc.height);
+  sx.setTransform(dpr,0,0,dpr,0,0);sx.fillStyle=SHALLOW;
+  const rr=(flat?mk():r)*Math.sqrt(4*Math.PI/D.seaN)*.22;
+  for(let j=0;j<D.seaN;j++){const a=seaA[j];if(!a)continue;const q=proj(FX.subarray(3*j,3*j+3));if(q[2]<0)continue;const[x,y]=scr(q);sx.globalAlpha=a;sx.beginPath();sx.arc(x,y,rr*(flat?1:.4+.6*q[2]),0,7);sx.fill()}
+  cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=.35;cx.drawImage(sc,0,0);cx.restore()}
+ lat(0,'#3a4048',1);lat(23.4,'#262b31',1,[3,4]);lat(-23.4,'#262b31',1,[3,4]);lat(66.6,'#20242a',1,[2,5]);lat(-66.6,'#20242a',1,[2,5]);
+ const ds=Math.max(1,(flat?mk()*.0075:r/190)*Math.sqrt(5179/N)),groups=REG.map(()=>[]),back=[],wet=[];
+ const cen=REG.map(()=>[0,0,0,0]),lab=REG.map(()=>[null,Infinity]);
+ for(let i=0;i<N;i++){const p=P[i];if(!p)continue;const q=proj(p);
+  if(q[2]<0){back.push(q);continue}
+  if(seas&&wetN[i]){wet.push([q,p[3]]);continue}
+  const g=+D.reg[i];groups[g].push([q,p[3]]);const c=cen[g];c[0]+=q[0];c[1]+=q[1];c[3]++}
+ cx.fillStyle='#ffffff10';
+ for(const q of back){const[a,b]=scr(q);cx.fillRect(a-.6,b-.6,1.2,1.2)}
+ [...groups,wet].forEach((g,k)=>{cx.fillStyle=REG[k]?.[1]||SHALLOW;
+  for(const[q,al]of g){const[a,b]=scr(q),s=ds*(.55+.45*q[2]);cx.globalAlpha=al*(.45+.55*q[2]);cx.beginPath();cx.arc(a,b,s,0,7);cx.fill()}});
+ cx.globalAlpha=1;
+ if(paths!=='off'){cx.lineWidth=1.3;cx.lineCap='round';
+  for(let i=0;i<N;i+=29){const g=+D.reg[i];if(!shown[g])continue;
+   if(paths==='whole'){trail(i,REG[g][1]+'55',1);continue}
+   let prev=null;const end=Math.min(MAX,age+60);                          // tail: older = fainter
+   for(let t=end;t>=age-.01;t-=5){const p=at(i,Math.max(age,t));if(!p){prev=null;continue}const q=proj(p);
+    if(q[2]<0){prev=null;continue}const xy=scr(q);
+    if(prev&&!(flat&&Math.abs(xy[0]-prev[0])>W/3)){cx.strokeStyle=REG[g][1];cx.globalAlpha=.15+.75*(1-(t-age)/60);cx.beginPath();cx.moveTo(prev[0],prev[1]);cx.lineTo(xy[0],xy[1]);cx.stroke()}
+    prev=xy}
+   cx.globalAlpha=1}
+  cx.globalAlpha=1}
+ if(pin>=0){trail(pin,'#ff6f59',2);const p=P[pin];
+  if(p){const q=proj(p);if(q[2]>0){const[a,b]=scr(q);cx.strokeStyle='#ff6f59';cx.lineWidth=2;cx.beginPath();cx.arc(a,b,9,0,7);cx.stroke();cx.fillStyle='#fff';cx.beginPath();cx.arc(a,b,3,0,7);cx.fill()}}}
+ // labels in place
+ cx.font='600 13px Archivo,system-ui,sans-serif';cx.textAlign='center';
+ groups.forEach((g,k)=>{const c=cen[k];if(c[3]<25)return;const mx=c[0]/c[3],my=c[1]/c[3];for(const[q]of g){const d=(q[0]-mx)**2+(q[1]-my)**2;if(d<lab[k][1])lab[k]=[q,d]}});
+ cen.forEach((c,k)=>{if(c[3]<25||!lab[k][0])return;const[a,b]=scr(lab[k][0]);cx.fillStyle='#0a0b0dcc';const w=cx.measureText(REG[k][0]).width+10;cx.fillRect(a-w/2,b-10,w,18);cx.fillStyle=REG[k][2]||REG[k][1];cx.fillText(REG[k][0],a,b+3)});
+ cx.fillStyle='#8b8a86';const eq=proj(xyz((view.lon+0)*R,0));if(eq[2]>0){const[a,b]=scr(eq);cx.textAlign='left';cx.fillText('equator',a+r*.02+4,b-5)}
+}
+
+function loop(ts){
+ if(playing){const dt=Math.min(50,ts-(loop.l||ts));const t=age-dt*.005;if(t<=0){setAge(0);stop()}else{setAge(t);T.value=MAX-age}}
+ loop.l=ts;
+ if(follow&&tgt){let dl=((tgt.lon-view.lon+540)%360)-180;view.lon+=dl*.04;view.lat+=(tgt.lat-view.lat)*.04}
+ if(W)draw();requestAnimationFrame(loop);
+}
+
+// controls
+T.addEventListener('input',()=>{stop();setAge(MAX-+T.value)});
+const step=d=>{stop();const k=d<0?AG.findLast(a=>a<age-.5):AG.find(a=>a>age+.5);if(k!=null){setAge(k);T.value=MAX-age}};
+$('next').onclick=()=>step(-1);$('prev').onclick=()=>step(1);   // next = toward today
+function stop(){playing=0;$('play').textContent=age>0?'Play to today':'Play from 500 Mya'}
+$('play').onclick=()=>{if(playing)return stop();if(age<=0)setAge(MAX,true);playing=1;$('play').textContent='Pause'};
+$('follow').onclick=e=>{follow=!follow;e.target.setAttribute('aria-pressed',follow);if(follow)setAge(age);save()};
+$('flat').onclick=e=>{flat=!flat;document.body.classList.toggle('flat',flat);e.target.setAttribute('aria-pressed',flat);save()};
+$('seas').onclick=e=>{seas=!seas;e.target.setAttribute('aria-pressed',seas);info()};
+$('pm').onclick=e=>{const m=e.target.dataset?.m;if(!m)return;paths=m;[...$('pm').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))};
+$('spd').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;shown[k]=!shown[k];b.setAttribute('aria-pressed',shown[k]);if(paths==='off')$('pm').children[1].click()};
+function speeds(){   // mean km per My over [age, age-10] per continent; km/My = mm/yr
+ const t1=age>=10?age-10:age+10,sum=REG.map(()=>[0,0]);
+ for(let i=0;i<N;i+=3){const a=P[i],b=at(i,t1);if(!a||!b||a[3]<1||b[3]<1)continue;const d=Math.acos(Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2]))*6371/10;const s=sum[+D.reg[i]];s[0]+=d;s[1]++}
+ const v=sum.map(([d,n])=>n?d/n/10:0),mx=Math.max(4,...v);    // cm/yr
+ $('spd').innerHTML=REG.map(([n,c],k)=>`<button data-k="${k}" aria-pressed="${shown[k]}"><span>${n}</span><i style="width:${v[k]/mx*100}%;background:${c}"></i><span>${v[k].toFixed(1)}</span></button>`).join('');
+}
+$('places').onchange=e=>{const i=e.target.value;if(i===''){pin=-1;pinName='';info();save();return}const[n,lo,la]=PLACES[i],v=xyz(lo*R,la*R),A=V[0];
+ let b=-1,bd=-2;for(let j=0;j<N;j++){const d=A[3*j]*v[0]+A[3*j+1]*v[1]+A[3*j+2]*v[2];if(d>bd){bd=d;b=j}}
+ pin=b;pinName=n;info();save()};
+let pinName='';
+
+// drag to turn, tap to pin
+let drag=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,v:{...view}}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const k=flat?360/(5.4132*mk()):90/rad();
+ if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>4&&follow){follow=false;$('follow').setAttribute('aria-pressed',false)}
+ view.lon=drag.v.lon-(e.clientX-drag.x0)*k;if(!flat)view.lat=Math.max(-85,Math.min(85,drag.v.lat+(e.clientY-drag.y0)*k))});
+cv.addEventListener('pointerup',e=>{const moved=drag&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>4;drag=null;if(moved)return save();
+ const b=cv.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top;let best=-1,bd=196;
+ for(let i=0;i<N;i++){const p=P[i];if(!p)continue;const q=proj(p);if(q[2]<0)continue;const[a,c]=scr(q),d=(a-mx)**2+(c-my)**2;if(d<bd){bd=d;best=i}}
+ pin=best===pin?-1:best;pinName='';$('places').value='';info();save()});
+
+const fmt=(lo,la)=>`${Math.abs(la).toFixed(0)}°${la<0?'S':'N'} ${Math.abs(lo).toFixed(0)}°${lo<0?'W':'E'}`;
+const zone=la=>{const a=Math.abs(la);return a<23.4?'in the tropics':a<40?'in the subtropics':a<66.6?'at mid latitudes':'near the pole'};
+function info(){
+ const el=$('pin');
+ if(pin<0||!D){el.innerHTML='<b>Tap any dot</b><p class="k">Each dot is a piece of today\'s land. Pin one to follow it back through time.</p>';return}
+ const[lo0,la0]=ll(V[0].subarray(3*pin,3*pin+3)),p=P[pin];
+ // distance travelled from today back to this age, along sampled steps
+ let km=0,prev=null;for(let k=0;k<AG.length&&AG[k]<=age;k++){if(!ok[k][pin])continue;const v=V[k].subarray(3*pin,3*pin+3);if(prev)km+=Math.acos(Math.min(1,prev[0]*v[0]+prev[1]*v[1]+prev[2]*v[2]))*6371;prev=v}
+ if(p&&prev)km+=Math.acos(Math.min(1,prev[0]*p[0]+prev[1]*p[1]+prev[2]*p[2]))*6371;
+ const reg=REG[+D.reg[pin]][0],title=pinName?`Near ${esc(pinName)}`:`A dot in ${reg}`;
+ const then=p?(()=>{const[lo,la]=ll(p);return `<p><span class="k">${age<.5?'Now':'Then'}:</span> ${fmt(lo,la)}, ${zone(la)}${wetN[pin]?', under a shallow sea':''}</p>`})():`<p class="k">The model gives this dot no position at this age${(()=>{const k=AG.findLastIndex((a,k)=>ok[k][pin]&&AG.slice(0,k+1).every((_,j)=>ok[j][pin]));return k>=0&&AG[k]<age?`; it is placed back to ${AG[k]} Mya`:''})()}.</p>`;
+ el.innerHTML=`<b>${title}</b><p><span class="k">Today:</span> ${fmt(lo0,la0)}, ${zone(la0)}</p>${then}${age>=.5&&p?`<p><span class="k">Path back to here:</span> about ${Math.round(km/100)*100} km</p>`:''}<p class="k">Orange line: its whole path, 500 Mya to today.</p>`;
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+addEventListener('hashchange',()=>{const m=location.hash.match(/t=?(\d+)/);if(m){stop();setAge(+m[1]);T.value=MAX-age}});
+function save(){window.claude?.hot?.snapshot?.(()=>({age,view,follow,pin,flat}))}
+addEventListener('keydown',e=>{if(e.target===T)return;if(e.key==='ArrowLeft')step(1);if(e.key==='ArrowRight')step(-1)});
+}
+</script>
+</body>
+</html>

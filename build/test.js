@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({channel:'chrome'});
+const errs=[];const p=await b.newPage({viewport:{width:1400,height:820}});p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
+await p.goto('http://localhost:8765/');await p.waitForSelector('#load',{state:'detached'});await p.waitForTimeout(800);
+await p.screenshot({path:'build/t0.png'});
+await p.click('#places button:nth-child(1)');
+await p.$eval('#t',e=>{e.value=250;e.dispatchEvent(new Event('input'))});await p.waitForTimeout(1500);
+await p.screenshot({path:'build/t250.png'});
+console.log('pin:',await p.$eval('#pin',e=>e.innerText));
+await p.$eval('#t',e=>{e.value=0;e.dispatchEvent(new Event('input'))});await p.waitForTimeout(1500);
+await p.screenshot({path:'build/t500.png'});
+await p.setViewportSize({width:400,height:850});await p.waitForTimeout(500);
+await p.screenshot({path:'build/tmob.png',fullPage:true});
+console.log('scrollW',await p.evaluate(()=>document.documentElement.scrollWidth));
+console.log('errors',errs);await b.close()})();
