@@ -22,18 +22,21 @@ h1{font-size:15px;font-weight:600;margin:0;color:var(--dim)}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)}
-aside{display:flex;flex-direction:column;gap:10px;grid-row:2/4;grid-column:2;contain:size;overflow:auto}
+aside{display:flex;flex-direction:column;gap:8px;grid-row:2/4;grid-column:2;contain:size;overflow:auto}
 aside h2{font-size:15px;font-weight:600;margin:0 0 6px;color:var(--dim)}
 #pin{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:15px}
 #pin b{display:block;font-size:20px;line-height:1.2;margin-bottom:6px}
 #pin p{margin:4px 0;font-size:15px}
 #pin .k{color:var(--dim)}
-#spd button{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2.6em;align-items:center;gap:8px;width:100%;min-height:22px;border:0;padding:0 4px;text-align:left;font-size:14px}
+#spd button{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2.6em;align-items:center;gap:8px;width:100%;min-height:19px;line-height:19px;border:0;padding:0 4px;text-align:left;font-size:13px}
 #spd button[aria-pressed]{color:var(--ink);border:0;background:transparent;border-radius:10px}#spd button:hover{background:var(--surface)}#spd button[aria-pressed=false]{opacity:.35}
 #spd i{display:block;height:10px;border-radius:30px}
 #spd span:last-child{font-family:var(--data);text-align:right;font-variant-numeric:tabular-nums}
 #places{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line2);border-radius:10px;min-height:40px;padding:0 10px}
 .row{display:flex;gap:6px}.row button{min-height:34px;padding:0 9px;font-size:14px;flex:auto}
+#pl button{padding:0 6px}#pl .sep{flex:0 0 4px}
+#leg{position:absolute;left:0;bottom:0;max-width:min(100%,290px);background:#000b;border-radius:10px;padding:6px 10px;font-size:12px;line-height:17px;color:var(--dim);pointer-events:none}
+#leg ul{list-style:none;margin:2px 0 0;padding:0;display:grid;grid-template-columns:auto auto;gap:0 12px}#leg li{white-space:nowrap}#leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}#leg p{margin:0}#leg b{font-weight:600;color:var(--ink)}
 button{white-space:nowrap;font:inherit;font-size:15px;color:var(--ink);background:transparent;border:1px solid var(--line2);border-radius:10px;min-height:44px;padding:0 15px;cursor:pointer}
 button:hover{border-color:var(--dim)}
 button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:var(--asoft)}
@@ -53,7 +56,7 @@ footer{grid-column:1}
 #ticks span::before{content:"";position:absolute;left:50%;top:0;height:8px;border-left:1px solid var(--dim)}
 #ticks span.e{color:var(--acc)}#ticks span.e::before{border-color:var(--acc)}
 #t{width:100%;margin:6px 0;accent-color:var(--acc);height:28px}
-#env summary{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px;font-size:14px;line-height:22px;cursor:pointer;list-style:none;border-radius:10px;padding:0 4px}
+#env summary{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px;font-size:14px;line-height:20px;cursor:pointer;list-style:none;border-radius:10px;padding:0 4px}
 #env summary::-webkit-details-marker{display:none}#env summary:hover{background:var(--surface)}
 #env summary span{color:var(--dim)}#env summary b{font-weight:400;font-family:var(--data);font-variant-numeric:tabular-nums}
 #env details[open] summary b{color:var(--acc)}#env .src{font-size:12px;line-height:1.4;color:var(--dim);margin:2px 4px 6px}
@@ -78,15 +81,17 @@ footer{grid-column:1}
 <body>
 <main>
 <header><h1>Ancient dots</h1><p id="age">Today</p><span id="era">Quaternary</span><span id="ev"></span></header>
-<div id="stage"><canvas id="cv" aria-label="Globe of land dots. Drag to turn or pan, tap a dot to pin it."></canvas><div id="load">Loading land dots…</div></div>
+<div id="stage"><canvas id="cv" aria-label="Globe of land dots. Drag to turn or pan, tap a dot to pin it."></canvas><div id="load">Loading land dots…</div><div id="leg" hidden></div></div>
 <aside>
  <section id="pin"><b>Tap any dot</b><p class="k">Each dot is a piece of today's land. Pin one to follow it back through time.</p></section>
  <section id="env" hidden><h2>Earth then</h2></section>
- <section><h2><label for="places">Pin a place</label></h2><select id="places"></select></section>
+ <section><select id="places" aria-label="Pin a place"></select></section>
  <section><h2>View</h2><div class="row"><button id="follow" aria-pressed="true">Follow land</button><button id="flat" aria-pressed="false">Flat map</button><button id="seas" aria-pressed="true">Shallow seas</button></div></section>
+ <section><h2>Plates</h2><div id="pl" class="row" title="Colour land by today's continents or by PALEOMAP crust block"><button data-c="0" aria-pressed="true">Regions</button><button data-c="1" aria-pressed="false">Crust blocks</button><span class="sep"></span><button id="pb" aria-pressed="true" title="Plate boundaries today (Bird 2003), fade out by 10 Mya">Plate boundaries</button></div></section>
  <section><h2>Paths</h2><div id="pm" class="row" title="Tails: last 60 million years, longer tail = faster drift"><button data-m="off" aria-pressed="true">Off</button><button data-m="tails" aria-pressed="false">Tails</button><button data-m="whole" aria-pressed="false">Whole</button></div></section>
  <section><h2>Drift speed now, cm per year</h2><div id="spd" title="Average over the next 10 million years toward today. Tap a row to show or hide its paths."></div></section>
  <details id="about"><summary>About the data</summary><p>Dot positions: PALEOMAP plate model (C. R. Scotese, CC BY 4.0) through the GPlates web service, sampled at 22 ages and blended between them. Colours mark today's continents. Faint light blue dots are shallow sea, 0 to 200 m deep, from the PALEOMAP PaleoDEMs (Scotese &amp; Wright 2018, CC BY 4.0); land dots turn light blue where that sea covered them. Darker ground is deep ocean. Event dates are approximate. Dots with no position at an age are left out.</p>
+  <p>Plate boundaries: today's boundaries only, from Bird 2003, An updated digital model of plate boundaries, Geochemistry, Geophysics, Geosystems 4(3):1027, doi 10.1029/2001GC000252. Dot size follows relative plate speed. They fade out by 10 Mya because this plate model has no boundaries through time. Crust blocks: the PALEOMAP plate each land dot rides on (GPlates web service). Bright dots mark joins between old blocks, not active plate boundaries.</p>
   <p>Earth then (tap a row for its source):</p><ul>
   <li>Values between data points are interpolated in a straight line, so short swings are smoothed away.</li>
   <li>Temperature: the 65 Mya map is left out because it contradicts its own paper; 60 to 70 Mya is interpolated.</li>
@@ -114,11 +119,15 @@ const ERAS=[[539,485,'Cambrian','#7fa56f'],[485,444,'Ordovician','#2fa48c'],[444
 // approximate dates; m = hidden on narrow screens
 // [age, label, short label, extinction, row, hide on phone, note]
 const EV=[[444,'End-Ordovician extinction','',1,0,1,'about 86% of species lost'],[372,'Late Devonian extinction','',1,1,1,'reef life collapses'],[335,'Pangaea forms','Pangaea',0,0,0,'the continents gather into one'],[252,'Great Dying','Great Dying',1,1,0,'about 96% of species lost'],[201,'Pangaea starts to split','Split',0,0,0,'the Atlantic begins to open'],[66,'Dinosaurs end','K–Pg',1,1,0,'asteroid impact, non-bird dinosaurs gone'],[50,'India meets Asia','',0,0,1,'the Himalaya start to rise']];
+// plate boundary types (Bird 2003 classes, order as app/plates.json types)
+const BT={OSR:['Spreading ridge','#3fe0d0'],CRB:['Continental rift','#a6ecd2'],OTF:['Ocean transform','#8a8a8a'],CTF:['Land transform','#cfcfcf'],SUB:['Subduction zone','#ff3b30'],OCB:['Ocean collision','#ff9a3d'],CCB:['Land collision','#c47bff']};
+const BLK=['#f2994a','#3f68df','#efc84f','#3fb27a','#b779d6','#e58fb6','#e8615a','#c9a36b'];   // crust block palette, index = plates.json col
 const PLACES=[['Jakarta',106.8,-6.2],['London',-0.1,51.5],['New York',-74,40.7],['São Paulo',-46.6,-23.5],['Cape Town',18.4,-33.9],['Mumbai',72.9,19.1],['Sydney',151.2,-33.9],['Tokyo',139.7,35.7]];
 
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d'),T=$('t');
 let D,N=0,AG=[],V=[],ok=[];           // V[k] = Float32Array xyz per dot at age AG[k]
+let PL=null,PBX,crust=false,pbOn=true,SEAM;
 let age=0,view={lon:20,lat:15},tgt=null,follow=true,flat=false,seas=true,SEA=[],WET=[],FX,seaA,wetN,pin=-1,paths='off',shown=REG.map(()=>true),playing=0,W=0,H=0,dpr=1;
 const S=window.claude?.hot?.data||{};
 
@@ -129,7 +138,7 @@ const ll=v=>[Math.atan2(v[1],v[0])/R,Math.asin(Math.max(-1,Math.min(1,v[2])))/R]
 // marks
 $('bands').innerHTML=ERAS.filter(e=>e[1]<MAX).map(([a,b,n,c])=>{const L=(MAX-Math.min(a,MAX))/MAX*100,w=(Math.min(a,MAX)-b)/MAX*100;return `<div style="left:${L}%;width:${w}%;background:${c}" title="${n}">${n}</div>`}).join('');
 $('ticks').innerHTML=EV.map(([a,n,sh,e,r,m])=>`<span class="${e?'e':''} ${m?'m':''}" style="left:${(MAX-a)/MAX*100}%;top:${r*22}px" data-s="${sh}"><i>${n}</i></span>`).join('');
-$('places').innerHTML='<option value="">None</option>'+PLACES.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
+$('places').innerHTML='<option value="">Pin a place: none</option>'+PLACES.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
 
 // load with progress
 (async()=>{
@@ -145,7 +154,8 @@ $('places').innerHTML='<option value="">None</option>'+PLACES.map((p,i)=>`<optio
   for(let i=0;i<N;i++){const a=f[2*i],b=f[2*i+1];if(a===9999)continue;o[i]=1;const p=xyz(a/10*R,b/10*R);v.set(p,3*i)}
   V.push(v);ok.push(o)}
  $('load').remove();
- if(S.age!=null){age=S.age;view=S.view||view;follow=S.follow!==false;pin=S.pin??-1;flat=!!S.flat;document.body.classList.toggle('flat',flat)}else age=0;
+ if(S.age!=null){age=S.age;view=S.view||view;follow=S.follow!==false;pin=S.pin??-1;flat=!!S.flat;crust=!!S.crust;pbOn=S.pbOn!==false;document.body.classList.toggle('flat',flat)}else age=0;
+ plates();
  {const h=+(location.hash.match(/t=?(\d+)/)||[])[1];if(h>=0&&/t=?\d/.test(location.hash))age=Math.min(MAX,h)}   // deep link #t=<Ma>
  $('flat').setAttribute('aria-pressed',flat);
  T.value=MAX-age;$('follow').setAttribute('aria-pressed',follow);
@@ -180,7 +190,7 @@ function setAge(t,snap){
  if(follow){let s=[0,0,0];for(const p of P)if(p){s[0]+=p[0];s[1]+=p[1];s[2]+=p[2]}
   const[lo,la]=ll(s);tgt={lon:lo,lat:Math.max(-60,Math.min(60,la))};
   if(snap||matchMedia('(prefers-reduced-motion:reduce)').matches)view={...tgt}}
- info();speeds();facts();save();
+ info();speeds();facts();legend();save();
 }
 
 function resize(){dpr=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr}
@@ -231,16 +241,22 @@ function draw(){
   for(let j=0;j<D.seaN;j++){const a=seaA[j];if(!a)continue;const q=proj(FX.subarray(3*j,3*j+3));if(q[2]<0)continue;const[x,y]=scr(q);sx.globalAlpha=a;sx.beginPath();sx.arc(x,y,rr*(flat?1:.4+.6*q[2]),0,7);sx.fill()}
   cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=.35;cx.drawImage(sc,0,0);cx.restore()}
  lat(0,'#414141',1);lat(23.4,'#292929',1,[3,4]);lat(-23.4,'#292929',1,[3,4]);lat(66.6,'#242424',1,[2,5]);lat(-66.6,'#242424',1,[2,5]);
- const ds=Math.max(1,(flat?mk()*.0075:r/190)*Math.sqrt(5179/N)),groups=REG.map(()=>[]),back=[],wet=[];
+ const ds=Math.max(1,(flat?mk()*.0075:r/190)*Math.sqrt(5179/N)),groups=REG.map(()=>[]),back=[],wet=[],cb=crust&&PL,cg=BLK.map(()=>[]),sm=[];
  const cen=REG.map(()=>[0,0,0,0]),lab=REG.map(()=>[null,Infinity]);
  for(let i=0;i<N;i++){const p=P[i];if(!p)continue;const q=proj(p);
   if(q[2]<0){back.push(q);continue}
   if(seas&&wetN[i]){wet.push([q,p[3]]);continue}
-  const g=+D.reg[i];groups[g].push([q,p[3]]);const c=cen[g];c[0]+=q[0];c[1]+=q[1];c[3]++}
+  const g=+D.reg[i];groups[g].push([q,p[3]]);const c=cen[g];c[0]+=q[0];c[1]+=q[1];c[3]++;
+  if(cb){cg[parseInt(PL.col[i],36)].push([q,p[3]]);if(on(SEAM,i))sm.push([q,p[3]])}}
+ 
  cx.fillStyle='#ffffff10';
  for(const q of back){const[a,b]=scr(q);cx.fillRect(a-.6,b-.6,1.2,1.2)}
- [...groups,wet].forEach((g,k)=>{cx.fillStyle=REG[k]?.[1]||SHALLOW;
-  for(const[q,al]of g){const[a,b]=scr(q),s=ds*(.55+.45*q[2]);cx.globalAlpha=al*(.45+.55*q[2]);cx.beginPath();cx.arc(a,b,s,0,7);cx.fill()}});
+ const dot=(g,col,k=1)=>{cx.fillStyle=col;for(const[q,al]of g){const[a,b]=scr(q),s=k*ds*(.55+.45*q[2]);cx.globalAlpha=al*(.45+.55*q[2]);cx.beginPath();cx.arc(a,b,s,0,7);cx.fill()}};
+ if(cb){cg.forEach((g,k)=>dot(g,BLK[k]));dot(wet,SHALLOW);dot(sm,'#ffffff',.8)}   // seams: old block joins
+ else[...groups,wet].forEach((g,k)=>dot(g,REG[k]?.[1]||SHALLOW));
+ const pa=pbOn&&PL?1-age/10:0;   // today's plate boundaries, fade out by 10 Mya
+ if(pa>0){const bs=PL.types.map(()=>[]);for(let j=0;j<PL.b.length/4;j++){const q=proj(PBX.subarray(3*j,3*j+3));if(q[2]<0)continue;bs[PL.b[4*j+2]].push([q,pa,PL.b[4*j+3]])}
+  bs.forEach((g,k)=>{cx.fillStyle=BT[PL.types[k]][1];for(const[q,al,v]of g){const[a,b]=scr(q),s=Math.max(1.2,ds)*(.6+.6*Math.min(v,120)/120)*(.55+.45*q[2]);cx.globalAlpha=al*(.5+.5*q[2]);cx.beginPath();cx.arc(a,b,s,0,7);cx.fill()}})}
  cx.globalAlpha=1;
  if(paths!=='off'){cx.lineWidth=1.3;cx.lineCap='round';
   for(let i=0;i<N;i+=29){const g=+D.reg[i];if(!shown[g])continue;
@@ -257,7 +273,7 @@ function draw(){
  // labels in place
  cx.font='600 13px "Libre Franklin",system-ui,sans-serif';cx.textAlign='center';
  groups.forEach((g,k)=>{const c=cen[k];if(c[3]<25)return;const mx=c[0]/c[3],my=c[1]/c[3];for(const[q]of g){const d=(q[0]-mx)**2+(q[1]-my)**2;if(d<lab[k][1])lab[k]=[q,d]}});
- cen.forEach((c,k)=>{if(c[3]<25||!lab[k][0])return;const[a,b]=scr(lab[k][0]);cx.fillStyle='#000000cc';const w=cx.measureText(REG[k][0]).width+10;cx.fillRect(a-w/2,b-10,w,18);cx.fillStyle=REG[k][2]||REG[k][1];cx.fillText(REG[k][0],a,b+3)});
+ cen.forEach((c,k)=>{if(c[3]<25||!lab[k][0])return;const[a,b]=scr(lab[k][0]);cx.fillStyle='#000000cc';const w=cx.measureText(REG[k][0]).width+10;cx.fillRect(a-w/2,b-10,w,18);cx.fillStyle=cb?'#e5e5e5':REG[k][2]||REG[k][1];cx.fillText(REG[k][0],a,b+3)});
  cx.fillStyle='#9a9a9a';const eq=proj(xyz((view.lon+0)*R,0));if(eq[2]>0){const[a,b]=scr(eq);cx.textAlign='left';cx.fillText('equator',a+r*.02+4,b-5)}
 }
 
@@ -276,6 +292,14 @@ function stop(){playing=0;$('play').textContent=age>0?'Play to today':'Play from
 $('play').onclick=()=>{if(playing)return stop();if(age<=0)setAge(MAX,true);playing=1;$('play').textContent='Pause'};
 $('follow').onclick=e=>{follow=!follow;e.target.setAttribute('aria-pressed',follow);if(follow)setAge(age);save()};
 $('flat').onclick=e=>{flat=!flat;document.body.classList.toggle('flat',flat);e.target.setAttribute('aria-pressed',flat);save()};
+$('pl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pb')pbOn=!pbOn;else crust=b.dataset.c==='1';sync();info();legend();save()};
+function sync(){[...$('pl').querySelectorAll('[data-c]')].forEach(b=>b.setAttribute('aria-pressed',(b.dataset.c==='1')===crust));$('pb').setAttribute('aria-pressed',pbOn)}
+function plates(){fetch('plates.json').then(r=>r.json()).then(p=>{PL=p;SEAM=Uint8Array.from(atob(p.seam),c=>c.charCodeAt(0));PBX=new Float32Array(p.b.length/4*3);
+  for(let j=0;j<p.b.length/4;j++)PBX.set(xyz(p.b[4*j]/10*R,p.b[4*j+1]/10*R),3*j);sync();info();legend()}).catch(()=>{$('pl').hidden=true})}
+function legend(){const el=$('leg');if(!PL){el.hidden=true;return}const pa=pbOn?1-age/10:0,h=[];
+ if(pa>0)h.push(`<p><b>Plate boundaries today</b> · Bird 2003</p><ul>${PL.types.map(t=>`<li><i style="background:${BT[t][1]}"></i>${BT[t][0]}</li>`).join('')}</ul>`);
+ if(crust)h.push(`<p${pa>0?' style="margin-top:4px"':''}><b>Crust blocks</b> (PALEOMAP). <i style="background:#fff"></i>Old block joins, not active plate boundaries</p>`);
+ el.hidden=!h.length;el.innerHTML=h.join('');el.style.opacity=crust?1:Math.max(.3,pa)}
 $('seas').onclick=e=>{seas=!seas;e.target.setAttribute('aria-pressed',seas);info()};
 $('pm').onclick=e=>{const m=e.target.dataset?.m;if(!m)return;paths=m;[...$('pm').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))};
 $('spd').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;shown[k]=!shown[k];b.setAttribute('aria-pressed',shown[k]);if(paths==='off')$('pm').children[1].click()};
@@ -312,7 +336,7 @@ function info(){
  if(p&&prev)km+=Math.acos(Math.min(1,prev[0]*p[0]+prev[1]*p[1]+prev[2]*p[2]))*6371;
  const reg=REG[+D.reg[pin]][0],title=pinName?`Near ${esc(pinName)}`:`A dot in ${reg}`;
  const then=p?(()=>{const[lo,la]=ll(p);return `<p><span class="k">${age<.5?'Now':'Then'}:</span> ${fmt(lo,la)}, ${zone(la)}${wetN[pin]?', under a shallow sea':''}</p>`})():`<p class="k">The model gives this dot no position at this age${(()=>{const k=AG.findLastIndex((a,k)=>ok[k][pin]&&AG.slice(0,k+1).every((_,j)=>ok[j][pin]));return k>=0&&AG[k]<age?`; it is placed back to ${AG[k]} Mya`:''})()}.</p>`;
- el.innerHTML=`<b>${title}</b><p><span class="k">Today:</span> ${fmt(lo0,la0)}, ${zone(la0)}</p>${then}${age>=.5&&p?`<p><span class="k">Path back to here:</span> about ${Math.round(km/100)*100} km</p>`:''}<p class="k">Orange line: its whole path, 500 Mya to today.</p>`;
+ el.innerHTML=`<b>${title}</b><p><span class="k">Today:</span> ${fmt(lo0,la0)}, ${zone(la0)}</p>${then}${age>=.5&&p?`<p><span class="k">Path back to here:</span> about ${Math.round(km/100)*100} km</p>`:''}${PL?`<p><span class="k">Crust block:</span> PALEOMAP plate ${PL.pid[pin]}${on(SEAM,pin)?', at an old join':''}</p>`:''}<p class="k">Teal line: its whole path, 500 Mya to today.</p>`;
 }
 // paleo environment (app/env.json, packed by build/build_env.py)
 let E=null;
@@ -339,7 +363,7 @@ function facts(){if(!E)return;
  $('cur').style.left=(MAX-age)/MAX*100+'%'}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 addEventListener('hashchange',()=>{const m=location.hash.match(/t=?(\d+)/);if(m){stop();setAge(+m[1]);T.value=MAX-age}});
-function save(){window.claude?.hot?.snapshot?.(()=>({age,view,follow,pin,flat}))}
+function save(){window.claude?.hot?.snapshot?.(()=>({age,view,follow,pin,flat,crust,pbOn}))}
 addEventListener('keydown',e=>{if(e.target===T)return;if(e.key==='ArrowLeft')step(1);if(e.key==='ArrowRight')step(-1)});
 }
 </script>
