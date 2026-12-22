@@ -5,7 +5,7 @@
   pid:  PALEOMAP plate id per land dot (index as app/dots.json), from the GPlates web service
         reconstruct/assign_points_plate_ids at the dot's present position (0 = none)
   col:  colour index per dot (base36 char), greedy colouring so touching blocks differ
-  seam: base64 bitmask, dot has a neighbour (< SEAM_KM today) on another block
+  seam: base64 bitmask, dot has a neighbour (< SEAM_KM today) on another block, thinned to one per THIN_KM
 Downloads are cached in data/plates/ (gitignored).
 Usage: python3 -I plates.py <project_dir>
 """
@@ -16,6 +16,7 @@ C = f'{P}/data/plates'
 os.makedirs(C, exist_ok=True)
 TYPES = ['OSR', 'CRB', 'OTF', 'CTF', 'SUB', 'OCB', 'CCB']
 SEAM_KM = 140   # land dot grid spacing is ~115 km (40k Fibonacci sphere)
+THIN_KM = 170   # kept seam dots are at least this far apart, so seams read as lines
 
 
 def get(url, name):
@@ -67,6 +68,14 @@ for i in range(N):   # ponytail: O(N^2) scan (~66M pairs, under a minute); bucke
             if xi * xj + yi * yj + zi * zj > cmin:
                 seam[i] = seam[j] = 1
                 adj.setdefault(pid[i], set()).add(pid[j]); adj.setdefault(pid[j], set()).add(pid[i])
+n_raw, tmin, kept = sum(seam), math.cos(THIN_KM / 6371), []
+for i in range(N):   # greedy thinning: drop a seam dot if a kept one is closer than THIN_KM
+    if seam[i]:
+        xi, yi, zi = xyz[i]
+        if any(xi * xyz[k][0] + yi * xyz[k][1] + zi * xyz[k][2] > tmin for k in kept):
+            seam[i] = 0
+        else:
+            kept.append(i)
 colour, NC = {}, 8   # NC = app palette size
 for p in sorted(set(pid), key=lambda p: -len(adj.get(p, ()))):
     used = {colour.get(q) for q in adj.get(p, ())}
@@ -81,5 +90,5 @@ for i, v in enumerate(seam):
 out = {'types': TYPES, 'b': b, 'pid': pid, 'col': ''.join('0123456789ab'[colour[p]] for p in pid), 'seam': base64.b64encode(bytes(bits)).decode()}
 json.dump(out, open(f'{P}/app/plates.json', 'w'), separators=(',', ':'))
 print(f'boundary steps {n_steps}, boundary dots {len(b) // 4}, per type', {t: b[2::4].count(i) for i, t in enumerate(TYPES)})
-print(f'land dots {N}, blocks {len(set(pid))}, no block {pid.count(0)}, seam dots {sum(seam)}, colours {NC}')
+print(f'land dots {N}, blocks {len(set(pid))}, no block {pid.count(0)}, seam dots {sum(seam)} (of {n_raw}), colours {NC}')
 print('size', os.path.getsize(f'{P}/app/plates.json'))
