@@ -33,7 +33,7 @@ aside h2{font-size:15px;font-weight:600;margin:0 0 6px;color:var(--dim)}
 #spd i{display:block;height:10px;border-radius:30px}
 #spd span:last-child{font-family:var(--data);text-align:right;font-variant-numeric:tabular-nums}
 #places{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line2);border-radius:10px;min-height:40px;padding:0 10px}
-.row{display:flex;gap:6px}.row button{min-height:34px;padding:0 9px;font-size:14px;flex:auto}
+.row{display:flex;gap:6px}.wrap{flex-wrap:wrap}.row button{min-height:34px;padding:0 9px;font-size:14px;flex:auto}
 #pl button{padding:0 6px}#pl .sep{flex:0 0 4px}
 #leg{position:absolute;left:0;bottom:0;max-width:min(100%,290px);background:#000b;border-radius:10px;padding:6px 10px;font-size:12px;line-height:17px;color:var(--dim);pointer-events:none}
 #leg ul{list-style:none;margin:2px 0 0;padding:0;display:grid;grid-template-columns:auto auto;gap:0 12px}#leg li{white-space:nowrap}#leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}#leg p{margin:0}#leg b{font-weight:600;color:var(--ink)}
@@ -88,7 +88,7 @@ body:not(.flat) #hills{display:none}
  <section id="pin"><b>Tap any dot</b><p class="k">Each dot is a piece of today's land. Pin one to follow it back through time.</p></section>
  <section id="env" hidden><h2>Earth then</h2></section>
  <section><select id="places" aria-label="Pin a place"></select></section>
- <section><h2>View</h2><div class="row"><button id="follow" aria-pressed="true">Follow land</button><button id="flat" aria-pressed="false">Flat map</button><button id="seas" aria-pressed="true">Shallow seas</button><button id="hills" aria-pressed="true" title="Height lines on the flat map">Mountains</button></div></section>
+ <section><h2>View</h2><div class="row wrap"><button id="follow" aria-pressed="true">Follow land</button><button id="flat" aria-pressed="false">Flat map</button><button id="seas" aria-pressed="true">Shallow seas</button><button id="hills" aria-pressed="true" title="Height lines on the flat map">Mountains</button></div></section>
  <section><h2>Plates</h2><div id="pl" class="row" title="Colour land by today's continents or by PALEOMAP crust block"><button data-c="0" aria-pressed="true">Regions</button><button data-c="1" aria-pressed="false">Crust blocks</button><span class="sep"></span><button id="pb" aria-pressed="true" title="Plate boundaries today (Bird 2003), fade out by 10 Mya">Plate boundaries</button></div></section>
  <section><h2>Paths</h2><div id="pm" class="row" title="Tails: last 60 million years, longer tail = faster drift"><button data-m="off" aria-pressed="true">Off</button><button data-m="tails" aria-pressed="false">Tails</button><button data-m="whole" aria-pressed="false">Whole</button></div></section>
  <section><h2>Drift speed now, cm per year</h2><div id="spd" title="Average over the next 10 million years toward today. Tap a row to show or hide its paths."></div></section>
