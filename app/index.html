@@ -45,7 +45,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .note a{color:var(--dim)}
 footer{grid-column:1}
 #ctl{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-#ctl .sp{flex:1}
+#ctl .sp{flex:1}#ctl button{flex:none}#cnt{text-align:right}
 #tl{position:relative}
 #bands,#ticks{position:relative;height:26px}#bands{border-radius:10px;overflow:hidden}
 #bands div{position:absolute;top:0;bottom:0;border-left:1px solid var(--bg);font-size:13px;line-height:26px;padding-left:5px;overflow:hidden;white-space:nowrap;color:#000}
@@ -77,6 +77,7 @@ footer{grid-column:1}
  #env summary{line-height:32px}#ticks span.m{display:none}#ticks i{display:none}#ticks span::after{display:inline}
 }
 @media(prefers-reduced-motion:reduce){#play{display:none}}
+body:not(.flat) #hills{display:none}
 </style>
 </head>
 <body>
@@ -87,11 +88,12 @@ footer{grid-column:1}
  <section id="pin"><b>Tap any dot</b><p class="k">Each dot is a piece of today's land. Pin one to follow it back through time.</p></section>
  <section id="env" hidden><h2>Earth then</h2></section>
  <section><select id="places" aria-label="Pin a place"></select></section>
- <section><h2>View</h2><div class="row"><button id="follow" aria-pressed="true">Follow land</button><button id="flat" aria-pressed="false">Flat map</button><button id="seas" aria-pressed="true">Shallow seas</button></div></section>
+ <section><h2>View</h2><div class="row"><button id="follow" aria-pressed="true">Follow land</button><button id="flat" aria-pressed="false">Flat map</button><button id="seas" aria-pressed="true">Shallow seas</button><button id="hills" aria-pressed="true" title="Height lines on the flat map">Mountains</button></div></section>
  <section><h2>Plates</h2><div id="pl" class="row" title="Colour land by today's continents or by PALEOMAP crust block"><button data-c="0" aria-pressed="true">Regions</button><button data-c="1" aria-pressed="false">Crust blocks</button><span class="sep"></span><button id="pb" aria-pressed="true" title="Plate boundaries today (Bird 2003), fade out by 10 Mya">Plate boundaries</button></div></section>
  <section><h2>Paths</h2><div id="pm" class="row" title="Tails: last 60 million years, longer tail = faster drift"><button data-m="off" aria-pressed="true">Off</button><button data-m="tails" aria-pressed="false">Tails</button><button data-m="whole" aria-pressed="false">Whole</button></div></section>
  <section><h2>Drift speed now, cm per year</h2><div id="spd" title="Average over the next 10 million years toward today. Tap a row to show or hide its paths."></div></section>
  <details id="about"><summary>About the data</summary><p>Dot positions: PALEOMAP plate model (C. R. Scotese, CC BY 4.0) through the GPlates web service, sampled at 22 ages and blended between them. Colours mark today's continents. Faint light blue dots are shallow sea, 0 to 200 m deep, from the PALEOMAP PaleoDEMs (Scotese &amp; Wright 2018, CC BY 4.0); land dots turn light blue where that sea covered them. Darker ground is deep ocean. Event dates are approximate. Dots with no position at an age are left out.</p>
+  <p>Mountains (flat map): height lines from the same PaleoDEMs, one map every 5 million years. In between, the two nearest maps are blended, so those shapes are estimates. There is one height about every 110 km, so you see ranges, not single peaks. Heights in the deep past are themselves reconstructions.</p>
   <p>Plate boundaries: today's boundaries only, from Bird 2003, An updated digital model of plate boundaries, Geochemistry, Geophysics, Geosystems 4(3):1027, doi 10.1029/2001GC000252. Dot size follows relative plate speed. They fade out by 10 Mya because this plate model has no boundaries through time. Crust blocks: the PALEOMAP plate each land dot rides on (GPlates web service). Bright dots mark joins between old blocks, not active plate boundaries.</p>
   <p>Earth then (tap a row for its source):</p><ul>
   <li>Values between data points are interpolated in a straight line, so short swings are smoothed away.</li>
@@ -155,7 +157,7 @@ $('places').innerHTML='<option value="">Pin a place: none</option>'+PLACES.map((
   for(let i=0;i<N;i++){const a=f[2*i],b=f[2*i+1];if(a===9999)continue;o[i]=1;const p=xyz(a/10*R,b/10*R);v.set(p,3*i)}
   V.push(v);ok.push(o)}
  $('load').remove();
- if(S.age!=null){age=S.age;view=S.view||view;follow=S.follow!==false;pin=S.pin??-1;flat=!!S.flat;crust=!!S.crust;pbOn=S.pbOn!==false;document.body.classList.toggle('flat',flat)}else age=0;
+ if(S.age!=null){age=S.age;view=S.view||view;follow=S.follow!==false;pin=S.pin??-1;flat=!!S.flat;crust=!!S.crust;pbOn=S.pbOn!==false;document.body.classList.toggle('flat',flat);if(flat)relief()}else age=0;
  plates();
  {const h=+(location.hash.match(/t=?(\d+)/)||[])[1];if(h>=0&&/t=?\d/.test(location.hash))age=Math.min(MAX,h)}   // deep link #t=<Ma>
  $('flat').setAttribute('aria-pressed',flat);
@@ -191,7 +193,7 @@ function setAge(t,snap){
  if(follow){let s=[0,0,0];for(const p of P)if(p){s[0]+=p[0];s[1]+=p[1];s[2]+=p[2]}
   const[lo,la]=ll(s);tgt={lon:lo,lat:Math.max(-60,Math.min(60,la))};
   if(snap||matchMedia('(prefers-reduced-motion:reduce)').matches)view={...tgt}}
- info();speeds();facts();legend();save();
+ info();speeds();facts();legend();label();save();
 }
 
 function resize(){dpr=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr}
@@ -216,6 +218,35 @@ function lat(phi,col,w,dash){   // latitude ring
  cx.beginPath();let pen=0;
  for(let l=0;l<=360;l+=3){const q=proj(xyz(l*R,phi*R));if(q[2]<0){pen=0;continue}const[s,t]=scr(q);pen&&!jump(pen,s)?cx.lineTo(s,t):cx.moveTo(s,t);jump.x=s;pen=1}
  cx.setLineDash(dash||[]);cx.strokeStyle=col;cx.lineWidth=w;cx.stroke();cx.setLineDash([]);
+}
+
+// mountains: height lines on the flat map, from app/relief.webp (build/relief.py: a 360 x 181 tile every 5 My, grey = metres / 50)
+const LV=[500,1000,2000,3000,4000],RW=360,RH=181;let RL=null,hills=true,CT=null,ctAge=-1;
+function relief(){   // loaded the first time the flat map is shown
+ if(relief.on)return;relief.on=1;const im=new Image();
+ im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,im.width,im.height).data;
+  RL=Array.from({length:101},(_,n)=>{const g=new Uint8Array(RW*RH),ox=n%10*RW,oy=(n/10|0)*RH;for(let j=0;j<RH;j++)for(let i=0;i<RW;i++)g[j*RW+i]=d[4*((oy+j)*im.width+ox+i)];return g});legend()};
+ im.onerror=()=>{$('hills').hidden=true};im.src='relief.webp'}
+const G=new Float32Array(RW*RH),EX=[],EY=[];   // Equal Earth per row: x per radian of longitude, y
+for(let j=0;j<=2*RH;j++){const q=ee(1,(90-j/2)*R);EX.push(q[0]);EY.push(q[1])}
+const row=(T,j)=>{const k=Math.min(2*RH-2,2*j|0);return T[k]+(T[k+1]-T[k])*(2*j-k)};
+function contours(){   // marching squares on the two nearest maps, blended; kept until the age changes
+ const n=Math.min(100,age/5),a=RL[n|0],b=RL[Math.ceil(n)],w=n%1;ctAge=age;
+ for(let k=0;k<G.length;k++)G[k]=50*(a[k]+(b[k]-a[k])*w);
+ CT=LV.map(L=>{const o=[];   // lon, x per radian, y for each end
+  for(let j=0;j<RH-1;j++)for(let i=0;i<RW;i++){const e=i===RW-1?0:i+1,p=G[j*RW+i],q=G[j*RW+e],s=G[(j+1)*RW+e],t=G[(j+1)*RW+i],c=(p>L)|(q>L)<<1|(s>L)<<2|(t>L)<<3;if(!c||c===15)continue;
+   const m=[];if((p>L)!==(q>L))m.push([i+(L-p)/(q-p),j]);if((q>L)!==(s>L))m.push([i+1,j+(L-q)/(s-q)]);if((t>L)!==(s>L))m.push([i+(L-t)/(s-t),j+1]);if((p>L)!==(t>L))m.push([i,j+(L-p)/(t-p)]);
+   for(let k=0;k+1<m.length;k+=2)for(const[u,v]of[m[k],m[k+1]])o.push(u-180,row(EX,v),row(EY,v))}
+  return new Float32Array(o)});
+}
+function drawHills(){
+ if(ctAge!==age)contours();const k=mk(),lon=view.lon;cx.lineCap='round';
+ CT.forEach((o,n)=>{cx.beginPath();
+  for(let i=0;i<o.length;i+=6){const l=((o[i]-lon+900)%360)-180,m=l+o[i+3]-o[i];   // both ends on the same side of the map edge
+   cx.moveTo(W/2+l*R*o[i+1]*k,H/2-o[i+2]*k);cx.lineTo(W/2+m*R*o[i+4]*k,H/2-o[i+5]*k)}
+  cx.strokeStyle='#000';cx.globalAlpha=.55;cx.lineWidth=n?3.4:2.4;cx.stroke();   // dark edge keeps the line readable over the dots
+  cx.strokeStyle='#fff';cx.globalAlpha=[.45,.7,.85,.95,1][n];cx.lineWidth=n?1.2:.8;cx.stroke()});
+ cx.globalAlpha=1;
 }
 
 function trail(i,col,w){
@@ -255,6 +286,7 @@ function draw(){
  const dot=(g,col,k=1)=>{cx.fillStyle=col;for(const[q,al]of g){const[a,b]=scr(q),s=k*ds*(.55+.45*q[2]);cx.globalAlpha=al*(.45+.55*q[2]);cx.beginPath();cx.arc(a,b,s,0,7);cx.fill()}};
  if(cb){cg.forEach((g,k)=>dot(g,BLK[k]));dot(wet,SHALLOW);dot(sm,'#ffffff',.8)}   // seams: old block joins
  else[...groups,wet].forEach((g,k)=>dot(g,REG[k]?.[1]||SHALLOW));
+ if(flat&&hills&&RL)drawHills();
  const pa=pbOn&&PL?1-age/10:0;   // today's plate boundaries, fade out by 10 Mya
  if(pa>0){const bs=PL.types.map(()=>[]);for(let j=0;j<PL.b.length/4;j++){const q=proj(PBX.subarray(3*j,3*j+3));if(q[2]<0)continue;bs[PL.b[4*j+2]].push([q,pa,PL.b[4*j+3]])}
   bs.forEach((g,k)=>{cx.fillStyle=BT[PL.types[k]][1];for(const[q,al,v]of g){const[a,b]=scr(q),s=Math.max(1.2,ds)*(.6+.6*Math.min(v,120)/120)*(.55+.45*q[2]);cx.globalAlpha=al*(.5+.5*q[2]);cx.beginPath();cx.arc(a,b,s,0,7);cx.fill()}})}
@@ -289,18 +321,21 @@ function loop(ts){
 T.addEventListener('input',()=>{stop();setAge(MAX-+T.value)});
 const step=d=>{stop();const k=d<0?AG.findLast(a=>a<age-.5):AG.find(a=>a>age+.5);if(k!=null){setAge(k);T.value=MAX-age}};
 $('next').onclick=()=>step(-1);$('prev').onclick=()=>step(1);   // next = toward today
-function stop(){playing=0;$('play').textContent=age>0?'Play to today':'Play from 500 Mya'}
+const label=()=>{$('play').textContent=playing?'Pause':age>0?'Play to today':'Play from 500 Mya'};
+function stop(){playing=0;label()}
 $('play').onclick=()=>{if(playing)return stop();if(age<=0)setAge(MAX,true);playing=1;$('play').textContent='Pause'};
 $('follow').onclick=e=>{follow=!follow;e.target.setAttribute('aria-pressed',follow);if(follow)setAge(age);save()};
-$('flat').onclick=e=>{flat=!flat;document.body.classList.toggle('flat',flat);e.target.setAttribute('aria-pressed',flat);save()};
+$('flat').onclick=e=>{flat=!flat;if(flat)relief();legend();document.body.classList.toggle('flat',flat);e.target.setAttribute('aria-pressed',flat);save()};
 $('pl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pb')pbOn=!pbOn;else crust=b.dataset.c==='1';sync();info();legend();save()};
 function sync(){[...$('pl').querySelectorAll('[data-c]')].forEach(b=>b.setAttribute('aria-pressed',(b.dataset.c==='1')===crust));$('pb').setAttribute('aria-pressed',pbOn)}
 function plates(){fetch('plates.json').then(r=>r.json()).then(p=>{PL=p;SEAM=Uint8Array.from(atob(p.seam),c=>c.charCodeAt(0));PBX=new Float32Array(p.b.length/4*3);
   for(let j=0;j<p.b.length/4;j++)PBX.set(xyz(p.b[4*j]/10*R,p.b[4*j+1]/10*R),3*j);sync();info();legend()}).catch(()=>{$('pl').hidden=true})}
-function legend(){const el=$('leg');if(!PL){el.hidden=true;return}const pa=pbOn?1-age/10:0,h=[];
+function legend(){const el=$('leg'),pa=PL&&pbOn?1-age/10:0,h=[],hl=flat&&hills&&RL;
  if(pa>0)h.push(`<p><b>Plate boundaries today</b> · Bird 2003</p><ul>${PL.types.map(t=>`<li><i style="background:${BT[t][1]}"></i>${BT[t][0]}</li>`).join('')}</ul>`);
- if(crust)h.push(`<p${pa>0?' style="margin-top:4px"':''}><b>Crust blocks</b> (PALEOMAP). <i style="background:#fff"></i>Old block joins, not active plate boundaries</p>`);
- el.hidden=!h.length;el.innerHTML=h.join('');el.style.opacity=crust?1:Math.max(.3,pa)}
+ if(crust&&PL)h.push(`<p${pa>0?' style="margin-top:4px"':''}><b>Crust blocks</b> (PALEOMAP). <i style="background:#fff"></i>Old block joins, not active plate boundaries</p>`);
+ if(hl)h.push(`<p${h.length?' style="margin-top:4px"':''}><b>Height lines</b> at ${LV.slice(0,-1).map(v=>v.toLocaleString('en')).join(', ')} and ${LV.at(-1).toLocaleString('en')} m, approximate</p>`);
+ el.hidden=!h.length;el.innerHTML=h.join('');el.style.opacity=crust||hl?1:Math.max(.3,pa)}
+$('hills').onclick=e=>{hills=!hills;e.target.setAttribute('aria-pressed',hills);legend()};
 $('seas').onclick=e=>{seas=!seas;e.target.setAttribute('aria-pressed',seas);info()};
 $('pm').onclick=e=>{const m=e.target.dataset?.m;if(!m)return;paths=m;[...$('pm').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))};
 $('spd').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;shown[k]=!shown[k];b.setAttribute('aria-pressed',shown[k]);if(paths==='off')$('pm').children[1].click()};

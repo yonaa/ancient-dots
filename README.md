@@ -6,8 +6,8 @@ Live: open `app/index.html` (or the GitHub Pages site). Deep link to an age with
 
 ## Data
 
-Dot positions: PALEOMAP plate model (C. R. Scotese), reconstructed through the GPlates web service. Shallow seas: PaleoDEM (Scotese & Wright 2018). Both CC BY 4.0.
+Dot positions: PALEOMAP plate model (C. R. Scotese), reconstructed through the GPlates web service. Shallow seas and the flat map's height lines: PaleoDEM (Scotese & Wright 2018). Both CC BY 4.0.
 
 ## Rebuild
 
-`build/make_dots.py` then `build/pack.py` then `build/add_sea.py`. Raw source data (`data/`) is not in the repo; download from Zenodo 7828387 and 5460860.
+`build/make_dots.py` then `build/pack.py` then `build/add_sea.py`. `build/relief.py` makes `app/relief.webp`, the land heights. Raw source data (`data/`) is not in the repo; download from Zenodo 7828387 and 5460860.
