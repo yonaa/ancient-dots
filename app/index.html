@@ -221,7 +221,7 @@ function setAge(t,snap){
  info();speeds();facts();legend();label();save();
 }
 
-function resize(){dpr=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr}
+function resize(){dpr=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;if(D)legend()}
 new ResizeObserver(resize).observe(cv);
 
 // projection: rotate so view centre faces us
@@ -246,7 +246,9 @@ function lat(phi,col,w,dash){   // latitude ring
 }
 
 // mountains: height lines on the flat map, from app/heights.webp (build/relief.py: a 360 x 181 tile every 5 My, grey = metres / 50)
-const LV=[500,1000,2000,3000,4000],RW=360,RH=181;let RL=null,hills=true,CT=null,ctAge=-1;
+const LV=[500,1000,2000,3000,4000],RW=360,RH=181;const small=()=>flat&&W<600,SPOTS=[[0,0],[0,-.6],[0,.6],[0,-1.1],[0,1.1],[-.6,0],[.6,0],[-.6,-1.1],[.6,-1.1],[-.6,1.1],[.6,1.1],[0,-2.2],[0,2.2],[-1.1,0],[1.1,0]],spot=[];   // small = flat map on a phone
+const lv=()=>small()?[1000,3000]:LV;
+let RL=null,hills=true,CT=null,ctAge=-1;
 function relief(){   // loaded the first time the flat map is shown
  if(relief.on)return;relief.on=1;const im=new Image();
  im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,im.width,im.height).data;
@@ -266,11 +268,11 @@ function contours(){   // marching squares on the two nearest maps, blended; kep
 }
 function drawHills(){
  if(ctAge!==age)contours();const k=mk(),lon=view.lon;cx.lineCap='round';
- CT.forEach((o,n)=>{cx.beginPath();
+ const sm=small();CT.forEach((o,n)=>{if(!lv().includes(LV[n]))return;cx.beginPath();
   for(let i=0;i<o.length;i+=6){const l=((o[i]-lon+900)%360)-180,m=l+o[i+3]-o[i];   // both ends on the same side of the map edge
    cx.moveTo(W/2+l*R*o[i+1]*k,H/2-o[i+2]*k);cx.lineTo(W/2+m*R*o[i+4]*k,H/2-o[i+5]*k)}
-  cx.strokeStyle='#000';cx.globalAlpha=.55;cx.lineWidth=n?3.4:2.4;cx.stroke();   // dark edge keeps the line readable over the dots
-  cx.strokeStyle='#fff';cx.globalAlpha=[.45,.7,.85,.95,1][n];cx.lineWidth=n?1.2:.8;cx.stroke()});
+  cx.strokeStyle='#000';cx.globalAlpha=.55;cx.lineWidth=sm?1.6:n?3.4:2.4;cx.stroke();   // dark edge keeps the line readable over the dots
+  cx.strokeStyle='#fff';cx.globalAlpha=[.45,.7,.85,.95,1][n];cx.lineWidth=sm?.7:n?1.2:.8;cx.stroke()});
  cx.globalAlpha=1;
 }
 
@@ -318,11 +320,11 @@ function draw(){
  if(flat&&hills&&RL)drawHills();
  if(pbOn&&PB&&age>0){const f=age/5,k0=f|0,w=f-k0;   // reconstructed boundaries, one set every 5 My, cross-faded; today's own set is drawn below
   for(const[k,al]of[[k0,1-w],[k0+1,w]]){if(!k||al<.02||k>100)continue;let j=PB.at[k];
-   PB.n[k].forEach((n,c)=>{cx.fillStyle=PT[c][1];for(const e=j+n;j<e;j++){const q=proj(PB.x.subarray(3*j,3*j+3));if(q[2]<0)continue;const[a,b]=scr(q);cx.globalAlpha=.8*al*(.45+.55*q[2]);cx.beginPath();cx.arc(a,b,Math.max(1,ds*.8)*(.55+.45*q[2]),0,7);cx.fill()}})}
+   PB.n[k].forEach((n,c)=>{cx.fillStyle=PT[c][1];for(const e=j+n;j<e;j++){const q=proj(PB.x.subarray(3*j,3*j+3));if(q[2]<0)continue;const[a,b]=scr(q);cx.globalAlpha=.8*al*(.45+.55*q[2]);cx.beginPath();cx.arc(a,b,(small()?.6:Math.max(1,ds*.8))*(.55+.45*q[2]),0,7);cx.fill()}})}
   cx.globalAlpha=1}
  const pa=pbOn&&PL?1-age/5:0;   // today's plate boundaries hand over to the reconstructed ones by 5 Mya
  if(pa>0){const bs=PL.types.map(()=>[]);for(let j=0;j<PL.b.length/4;j++){const q=proj(PBX.subarray(3*j,3*j+3));if(q[2]<0)continue;bs[PL.b[4*j+2]].push([q,pa,PL.b[4*j+3]])}
-  bs.forEach((g,k)=>{cx.fillStyle=BT[PL.types[k]][1];for(const[q,al,v]of g){const[a,b]=scr(q),s=Math.max(1.2,ds)*(.6+.6*Math.min(v,120)/120)*(.55+.45*q[2]);cx.globalAlpha=al*(.5+.5*q[2]);cx.beginPath();cx.arc(a,b,s,0,7);cx.fill()}})}
+  bs.forEach((g,k)=>{cx.fillStyle=BT[PL.types[k]][1];for(const[q,al,v]of g){const[a,b]=scr(q),s=(small()?.8:Math.max(1.2,ds))*(.6+.6*Math.min(v,120)/120)*(.55+.45*q[2]);cx.globalAlpha=al*(.5+.5*q[2]);cx.beginPath();cx.arc(a,b,s,0,7);cx.fill()}})}
  cx.globalAlpha=1;
  if(paths!=='off'){cx.lineWidth=1.3;cx.lineCap='round';
   for(let i=0;i<N;i+=29){const g=+D.reg[i];if(!shown[g])continue;
@@ -337,12 +339,17 @@ function draw(){
  if(pin>=0){trail(pin,'#fff',2);const p=P[pin];
   if(p){const q=proj(p);if(q[2]>0){const[a,b]=scr(q);cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.arc(a,b,9,0,7);cx.stroke();cx.fillStyle='#fff';cx.beginPath();cx.arc(a,b,3,0,7);cx.fill()}}}
  // labels in place
- cx.font='600 13px "Libre Franklin",system-ui,sans-serif';cx.textAlign='center';
+ const fh=small()?14:18;cx.font=`600 ${small()?11:13}px "Libre Franklin",system-ui,sans-serif`;cx.textAlign='center';
  const hit=waves.find(w=>w.hit),hq=hit&&proj(hit.c);
  groups.forEach((g,k)=>{const c=cen[k];if(c[3]<25)return;const mx=c[0]/c[3],my=c[1]/c[3];for(const[q]of g){const d=(q[0]-mx)**2+(q[1]-my)**2;if(d<lab[k][1])lab[k]=[q,d]}});
- cen.forEach((c,k)=>{if(c[3]<25||!lab[k][0])return;const[a,b]=scr(lab[k][0]);cx.fillStyle='#000000cc';const w=cx.measureText(REG[k][0]).width+10;cx.fillRect(a-w/2,b-10,w,18);cx.fillStyle=cb?'#e5e5e5':REG[k][2]||REG[k][1];cx.fillText(REG[k][0],a,b+3)});
+ // names: biggest land first, each moved to the nearest free spot (its last spot is preferred, so names do not jump about), left out if there is none
+ const boxes=[],free=(x,y,w)=>x>=w/2&&x<=W-w/2&&y>=fh/2&&y<=H-fh/2&&!boxes.some(b=>Math.abs(x-b[0])<(w+b[2])/2+1&&Math.abs(y-b[1])<fh+1);
+ if(hq&&hq[2]>0){const[a,b]=scr(hq),w=cx.measureText('Chicxulub impact').width+10;boxes.push([Math.max(w/2,Math.min(W-w/2,a)),b+17,w])}
+ cen.map((c,k)=>k).sort((a,b)=>cen[b][3]-cen[a][3]).forEach(k=>{if(cen[k][3]<25||!lab[k][0])return;const[a,b]=scr(lab[k][0]),w=cx.measureText(REG[k][0]).width+(fh<18?6:10);
+  const o=[SPOTS[0],spot[k],...SPOTS].find(o=>o&&free(a+o[0]*w,b+o[1]*fh,w));if(!o)return;spot[k]=o;const x=a+o[0]*w,y=b+o[1]*fh;boxes.push([x,y,w]);
+  cx.fillStyle='#000000cc';cx.fillRect(x-w/2,y-fh/2,w,fh);cx.fillStyle=cb?'#e5e5e5':REG[k][2]||REG[k][1];cx.fillText(REG[k][0],x,y+4)});
  if(hq&&hq[2]>0){const[a,b]=scr(hq),f=Math.min(1,3*hit.power);cx.globalAlpha=f;cx.fillStyle='#fff';cx.beginPath();cx.arc(a,b,4,0,7);cx.fill();const w=cx.measureText('Chicxulub impact').width+10,m=Math.max(w/2,Math.min(W-w/2,a));cx.fillStyle='#000000cc';cx.fillRect(m-w/2,b+9,w,18);cx.fillStyle='#fff';cx.fillText('Chicxulub impact',m,b+22);cx.globalAlpha=1}
- cx.fillStyle='#9a9a9a';const eq=proj(xyz((view.lon+0)*R,0));if(eq[2]>0){const[a,b]=scr(eq);cx.textAlign='left';cx.fillText('equator',a+r*.02+4,b-5)}
+ cx.fillStyle='#9a9a9a';const eq=proj(xyz((view.lon+0)*R,0));if(eq[2]>0&&!small()){const[a,b]=scr(eq);cx.textAlign='left';cx.fillText('equator',a+r*.02+4,b-5)}
 }
 
 function loop(ts){
@@ -372,7 +379,7 @@ function legend(){const el=$('leg'),now=PL&&pbOn&&age<2.5,old=PB&&pbOn&&age>=2.5
  if(old)h.push(`<p><b>Plate boundaries, reconstructed</b> · Merdith 2021</p><ul>${PT.map(t=>`<li><i style="background:${t[1]}"></i>${t[0]}</li>`).join('')}</ul>`);
  if(now)h.push(`<p><b>Plate boundaries today</b> · Bird 2003</p><ul>${PL.types.map(t=>`<li><i style="background:${BT[t][1]}"></i>${BT[t][0]}</li>`).join('')}</ul>`);
  if(crust&&PL)h.push(`<p${pa?' style="margin-top:4px"':''}><b>Crust blocks</b> (Merdith 2021). <i style="background:#fff"></i>Old block joins, not active plate boundaries</p>`);
- if(hl)h.push(`<p${h.length?' style="margin-top:4px"':''}><b>Height lines</b> at ${LV.slice(0,-1).map(v=>v.toLocaleString('en')).join(', ')} and ${LV.at(-1).toLocaleString('en')} m, approximate</p>`);
+ if(hl)h.push(`<p${h.length?' style="margin-top:4px"':''}><b>Height lines</b> at ${lv().slice(0,-1).map(v=>v.toLocaleString('en')).join(', ')} and ${lv().at(-1).toLocaleString('en')} m, approximate</p>`);
  el.hidden=!h.length;const t=h.join('');if(el.innerHTML!==t&&legend.t!==t){el.innerHTML=t;legend.t=t}}
 $('hills').onclick=e=>{hills=!hills;e.target.setAttribute('aria-pressed',hills);legend()};
 $('seas').onclick=e=>{seas=!seas;e.target.setAttribute('aria-pressed',seas);info()};
