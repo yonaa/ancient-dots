@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#000;--surface:#1a1a1a;--sea:#1a1a1a;--ink:#e5e5e5;--dim:#9a9a9a;--line:#292929;--line2:#414141;--acc:#53a6a2;--asoft:rgba(83,166,162,.2);--data:"Libre Franklin",system-ui,sans-serif}
+:root{color-scheme:dark;--bg:#000;--surface:#1a1a1a;--sea:#1a1a1a;--ink:#e5e5e5;--dim:#9a9a9a;--line:#292929;--line2:#414141;--acc:#f58020;--asoft:rgba(245,128,32,.2);--data:"Libre Franklin",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
@@ -301,8 +301,8 @@ function draw(){
     prev=xy}
    cx.globalAlpha=1}
   cx.globalAlpha=1}
- if(pin>=0){trail(pin,'#53a6a2',2);const p=P[pin];
-  if(p){const q=proj(p);if(q[2]>0){const[a,b]=scr(q);cx.strokeStyle='#53a6a2';cx.lineWidth=2;cx.beginPath();cx.arc(a,b,9,0,7);cx.stroke();cx.fillStyle='#fff';cx.beginPath();cx.arc(a,b,3,0,7);cx.fill()}}}
+ if(pin>=0){trail(pin,'#fff',2);const p=P[pin];
+  if(p){const q=proj(p);if(q[2]>0){const[a,b]=scr(q);cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.arc(a,b,9,0,7);cx.stroke();cx.fillStyle='#fff';cx.beginPath();cx.arc(a,b,3,0,7);cx.fill()}}}
  // labels in place
  cx.font='600 13px "Libre Franklin",system-ui,sans-serif';cx.textAlign='center';
  groups.forEach((g,k)=>{const c=cen[k];if(c[3]<25)return;const mx=c[0]/c[3],my=c[1]/c[3];for(const[q]of g){const d=(q[0]-mx)**2+(q[1]-my)**2;if(d<lab[k][1])lab[k]=[q,d]}});
@@ -372,7 +372,7 @@ function info(){
  if(p&&prev)km+=Math.acos(Math.min(1,prev[0]*p[0]+prev[1]*p[1]+prev[2]*p[2]))*6371;
  const reg=REG[+D.reg[pin]][0],title=pinName?`Near ${esc(pinName)}`:`A dot in ${reg}`;
  const then=p?(()=>{const[lo,la]=ll(p);return `<p><span class="k">${age<.5?'Now':'Then'}:</span> ${fmt(lo,la)}, ${zone(la)}${wetN[pin]?', under a shallow sea':''}</p>`})():`<p class="k">The model gives this dot no position at this age${(()=>{const k=AG.findLastIndex((a,k)=>ok[k][pin]&&AG.slice(0,k+1).every((_,j)=>ok[j][pin]));return k>=0&&AG[k]<age?`; it is placed back to ${AG[k]} Mya`:''})()}.</p>`;
- el.innerHTML=`<b>${title}</b><p><span class="k">Today:</span> ${fmt(lo0,la0)}, ${zone(la0)}</p>${then}${age>=.5&&p?`<p><span class="k">Path back to here:</span> about ${Math.round(km/100)*100} km</p>`:''}${PL?`<p><span class="k">Crust block:</span> PALEOMAP plate ${PL.pid[pin]}${on(SEAM,pin)?', at an old join':''}</p>`:''}<p class="k">Teal line: its whole path, 500 Mya to today.</p>`;
+ el.innerHTML=`<b>${title}</b><p><span class="k">Today:</span> ${fmt(lo0,la0)}, ${zone(la0)}</p>${then}${age>=.5&&p?`<p><span class="k">Path back to here:</span> about ${Math.round(km/100)*100} km</p>`:''}${PL?`<p><span class="k">Crust block:</span> PALEOMAP plate ${PL.pid[pin]}${on(SEAM,pin)?', at an old join':''}</p>`:''}<p class="k">White line: its whole path, 500 Mya to today.</p>`;
 }
 // paleo environment (app/env.json, packed by build/build_env.py)
 let E=null;
