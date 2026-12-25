@@ -1,13 +1,12 @@
-"""Build app/plates.json: today's plate boundaries + PALEOMAP crust block per land dot.
+"""Build app/plates.json: today's plate boundaries + Merdith 2021 crust block per land dot.
   b:    flat ints [lon*10, lat*10, type index, speed mm/yr, ...], one dot per ~60 km along
         Bird 2003 PB2002 boundary steps (peterbird.name, PB2002_steps.dat.txt)
   types: Bird class codes, in the order of the type index
-  pid:  PALEOMAP plate id per land dot (index as app/dots.json), from the GPlates web service
-        reconstruct/assign_points_plate_ids at the dot's present position (0 = none)
+  pid:  Merdith 2021 plate id per land dot (index as app/dots.json), from build/merdith.py
   col:  colour index per dot (base36 char), greedy colouring so touching blocks differ
   seam: base64 bitmask, dot has a neighbour (< SEAM_KM today) on another block, thinned to one per THIN_KM
 Downloads are cached in data/plates/ (gitignored).
-Usage: python3 -I plates.py <project_dir>
+Usage: uv run --no-project --with numpy python3 build/plates.py <project_dir>
 """
 import base64, json, math, os, re, sys, urllib.request
 
@@ -46,15 +45,11 @@ for line in get('http://peterbird.name/oldFTP/PB2002/PB2002_steps.dat.txt', 'PB2
 assert n_steps == 5819, n_steps
 
 # 2. crust blocks
-dots = json.load(open(f'{P}/app/dots.json'))
-p0 = dots['pos'][0]
-N = len(dots['reg'])
-ll = [(p0[2 * i] / 10, p0[2 * i + 1] / 10) for i in range(N)]
-pid = []
-for s in range(0, N, 250):
-    q = ','.join(f'{lo},{la}' for lo, la in ll[s:s + 250])
-    r = json.loads(get(f'https://gws.gplates.org/reconstruct/assign_points_plate_ids?points={q}&model=PALEOMAP', f'pid_{s}.json'))
-    pid += [x or 0 for x in r]
+import numpy as np
+p0 = json.load(open(f'{P}/data/dots.json'))['pos']['0']
+ll = [tuple(p) for p in p0]
+N = len(ll)
+pid = np.load(f'{P}/data/merdith/dots.npz')['pid'].tolist()
 assert len(pid) == N
 
 xyz = [(math.cos(math.radians(la)) * math.cos(math.radians(lo)), math.cos(math.radians(la)) * math.sin(math.radians(lo)), math.sin(math.radians(la))) for lo, la in ll]

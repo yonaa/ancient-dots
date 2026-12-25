@@ -6,8 +6,12 @@ Live: open `app/index.html` (or the GitHub Pages site). Deep link to an age with
 
 ## Data
 
-Dot positions: PALEOMAP plate model (C. R. Scotese), reconstructed through the GPlates web service. Shallow seas and the flat map's height lines: PaleoDEM (Scotese & Wright 2018). Both CC BY 4.0.
+Dot positions and past plate boundaries: Merdith et al. 2021 plate model. Today's boundaries: Bird 2003. Shallow seas and the flat map's height lines: PaleoDEM (Scotese & Wright 2018), made for the PALEOMAP plate model and moved with the land onto Merdith's. Merdith and PaleoDEM are CC BY 4.0.
 
 ## Rebuild
 
-`build/make_dots.py` then `build/pack.py` then `build/add_sea.py`. `build/relief.py` makes `app/relief.webp`, the land heights. Raw source data (`data/`) is not in the repo; download from Zenodo 7828387 and 5460860.
+`build/make_dots.py` picks today's land dots. `build/merdith.py` moves them and samples the boundaries, `build/pack_merdith.py` writes `app/dots.json`, `app/bounds.json` and `app/heights.webp`, and `build/plates.py` writes `app/plates.json`. Raw source data (`data/`) is not in the repo: PaleoDEM from Zenodo 5460860, plate models from repo.gplates.org/webdav/pmm.
+
+## Dot effects
+
+When the timeline reaches 66 million years ago, a wave spreads through the dots from Chicxulub. It is an illustration, not a simulation. Pinning a dot sends out a small ripple, and dots near the mouse grow. Every dot returns to its exact position. The waves are off when the device asks for reduced motion. Idea from DotGrid by [React Bits](https://reactbits.dev), rewritten here without React.

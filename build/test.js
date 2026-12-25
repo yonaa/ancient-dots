@@ -40,8 +40,8 @@ for(const [w,h] of [[1440,900],[390,844]]){
  const leg=await p.$$eval('#leg li',l=>l.map(x=>x.textContent));
  assert.deepEqual(leg,['Spreading ridge','Continental rift','Ocean transform','Land transform','Subduction zone','Ocean collision','Land collision'],'legend types');
  const b0=await px();await setT(20);await p.waitForTimeout(300);const b20=await px();
- assert.ok(b0.red>b20.red+40,`boundary red dots 0 Ma ${b0.red}, 20 Ma ${b20.red}`);
- assert.ok(await p.$eval('#leg',e=>e.hidden),'legend hidden at 20 Ma');
+ assert.match(await p.$eval('#leg',e=>e.textContent),/reconstructed.*Merdith 2021.*Subduction zone/,'past legend at 20 Ma');
+ await p.click('#pb');await p.waitForTimeout(300);assert.ok((await px()).red<b20.red-40,`past boundaries toggle off, red ${b20.red}`);assert.ok(await p.$eval('#leg',e=>e.hidden),'legend hidden when off');await p.click('#pb');
  await setT(0);await p.click('#pb');await p.waitForTimeout(300);assert.ok((await px()).red<b0.red-40,'boundaries toggle off');await p.click('#pb');
  await setT(250);await p.waitForTimeout(300);const r0=await px();
  await p.click('#pl [data-c="1"]');await p.waitForTimeout(300);const c1=await px();
