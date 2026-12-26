@@ -10,7 +10,11 @@ Dot positions and past plate boundaries: Merdith et al. 2021 plate model. Today'
 
 ## Rebuild
 
-`build/make_dots.py` picks today's land dots. `build/merdith.py` moves them and samples the boundaries, `build/pack_merdith.py` writes `app/dots.json`, `app/bounds.json` and `app/heights.webp`, and `build/plates.py` writes `app/plates.json`. Raw source data (`data/`) is not in the repo: PaleoDEM from Zenodo 5460860, plate models from repo.gplates.org/webdav/pmm.
+`build/make_dots.py` picks today's land dots. `build/merdith.py` moves them and samples the boundaries, `build/pack_merdith.py` writes `app/dots.json`, `app/bounds.json` and `app/heights.webp`, and `build/plates.py` writes `app/plates.json`. Then `build/fine.py` writes the small land and shelf dots (`app/fine.bin`), `build/tracks.py` the moving boundary dots (`app/tracks.json`) and `build/flow.py` the ocean floor (`app/flow.json`). The app no longer loads `app/bounds.json`. Raw source data (`data/`) is not in the repo: PaleoDEM from Zenodo 5460860, plate models from repo.gplates.org/webdav/pmm.
+
+## Moving boundaries and ocean floor
+
+The model gives boundary lines and plate movements, not single dots. Boundary dots are matched from one 5 million year step to the next by section and type; about 84% carry on, the rest fade. Ocean floor dots appear in gaps where plates part, ride their plate and end at trenches or under continents. Almost no ocean floor older than about 200 million years survives, so earlier paths are a best guess.
 
 ## Dot effects
 

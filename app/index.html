@@ -22,7 +22,7 @@ h1{font-size:15px;font-weight:600;margin:0;color:var(--dim)}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)}
-aside{display:flex;flex-direction:column;gap:8px;grid-row:2/4;grid-column:2;contain:size;overflow:auto}
+aside{display:flex;flex-direction:column;gap:6px;grid-row:2/4;grid-column:2;contain:size;overflow:auto}
 aside h2{font-size:15px;font-weight:600;margin:0 0 6px;color:var(--dim)}
 #pin{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:15px}
 #pin b{display:block;font-size:20px;line-height:1.2;margin-bottom:6px}
@@ -34,7 +34,7 @@ aside h2{font-size:15px;font-weight:600;margin:0 0 6px;color:var(--dim)}
 #spd span:last-child{font-family:var(--data);text-align:right;font-variant-numeric:tabular-nums}
 #places{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line2);border-radius:10px;min-height:40px;padding:0 10px}
 .row{display:flex;gap:6px}.wrap{flex-wrap:wrap}.row button{min-height:34px;padding:0 9px;font-size:14px;flex:auto}
-#pl button{padding:0 6px}#pl .sep{flex:0 0 4px}
+#pl button,.wrap button{padding:0 6px}#pl .sep{flex:0 0 4px}
 #leg{position:absolute;left:0;bottom:0;max-width:min(100%,290px);background:#000b;border-radius:10px;padding:6px 10px;font-size:12px;line-height:17px;color:var(--dim);pointer-events:none}
 #leg ul{list-style:none;margin:2px 0 0;padding:0;display:grid;grid-template-columns:auto auto;gap:0 12px}#leg li{white-space:nowrap}#leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}#leg p{margin:0}#leg b{font-weight:600;color:var(--ink)}
 button{white-space:nowrap;font:inherit;font-size:15px;color:var(--ink);background:transparent;border:1px solid var(--line2);border-radius:10px;min-height:44px;padding:0 15px;cursor:pointer}
@@ -77,7 +77,6 @@ footer{grid-column:1}
  #env summary{line-height:32px}#ticks span.m{display:none}#ticks i{display:none}#ticks span::after{display:inline}
 }
 @media(prefers-reduced-motion:reduce){#play{display:none}}
-body:not(.flat) #hills{display:none}
 </style>
 </head>
 <body>
@@ -88,11 +87,11 @@ body:not(.flat) #hills{display:none}
  <section id="pin"><b>Tap any dot</b><p class="k">Each dot is a piece of today's land. Pin one to follow it back through time.</p></section>
  <section id="env" hidden><h2>Earth then</h2></section>
  <section><select id="places" aria-label="Pin a place"></select></section>
- <section><h2>View</h2><div class="row wrap"><button id="follow" aria-pressed="true">Follow land</button><button id="flat" aria-pressed="false">Flat map</button><button id="seas" aria-pressed="true">Shallow seas</button><button id="hills" aria-pressed="true" title="Height lines on the flat map">Mountains</button></div></section>
+ <section><h2>View</h2><div class="row wrap"><button id="fine" aria-pressed="false" title="86,869 small land dots in place of 11,516 large ones">Fine dots</button><button id="follow" aria-pressed="true">Follow land</button><button id="flat" aria-pressed="false">Flat map</button><button id="seas" aria-pressed="true">Shallow seas</button><button id="floor" aria-pressed="true" title="Ocean floor: born where plates part, gone at the trenches. Before about 200 million years ago it is the model's best guess.">Ocean floor</button><button id="hills" aria-pressed="false" title="Height lines at 500 to 4,000 m">Mountains</button></div></section>
  <section><h2>Plates</h2><div id="pl" class="row" title="Colour land by today's continents or by crust block (Merdith 2021)"><button data-c="0" aria-pressed="true">Regions</button><button data-c="1" aria-pressed="false">Crust blocks</button><span class="sep"></span><button id="pb" aria-pressed="true" title="Today: Bird 2003. Past: reconstructed, Merdith 2021">Plate boundaries</button></div></section>
  <section><h2>Paths</h2><div id="pm" class="row" title="Tails: last 60 million years, longer tail = faster drift"><button data-m="off" aria-pressed="true">Off</button><button data-m="tails" aria-pressed="false">Tails</button><button data-m="whole" aria-pressed="false">Whole</button></div></section>
  <section><h2>Drift speed now, cm per year</h2><div id="spd" title="Average over the next 10 million years toward today. Tap a row to show or hide its paths."></div></section>
- <details id="about"><summary>About the data</summary><p>Dot positions: plate model of Merdith et al. 2021, Extending full-plate tectonic models into deep time, Earth-Science Reviews 214:103477 (CC BY 4.0), every 5 million years and blended between. It is fixed to Earth's magnetic field, which records latitude but not longitude, so how far east or west the land sat is a best guess. Colours mark today's continents. Faint light blue dots are shallow sea, 0 to 200 m deep, from the PALEOMAP PaleoDEMs (Scotese &amp; Wright 2018, CC BY 4.0); land dots turn light blue where that sea covered them. Those maps were made for another plate model (PALEOMAP), so seas and mountains are carried along with the land they sat on; places more than 6 degrees from any land dot show none. Darker ground is deep ocean. Event dates are approximate. Dots with no position at an age are left out.</p>
+ <details id="about"><summary>About the data</summary><p>Dot positions: plate model of Merdith et al. 2021, Extending full-plate tectonic models into deep time, Earth-Science Reviews 214:103477 (CC BY 4.0), every 5 million years and blended between. It is fixed to Earth's magnetic field, which records latitude but not longitude, so how far east or west the land sat is a best guess. Colours mark today's continents. Faint light blue dots are shallow sea, 0 to 200 m deep, from the PALEOMAP PaleoDEMs (Scotese &amp; Wright 2018, CC BY 4.0); land dots turn light blue where that sea covered them. Grey-blue dots are the ocean floor: they appear where plates part, ride their plate and disappear at trenches. Their paths are our own calculation from the plate model. Almost no ocean floor older than about 200 million years survives, so before that they are a best guess. Those maps were made for another plate model (PALEOMAP), so seas and mountains are carried along with the land they sat on; places more than 6 degrees from any land dot show none. Darker ground is deep ocean. Event dates are approximate. Dots with no position at an age are left out.</p>
   <p>Mountains (flat map): height lines from the same PaleoDEMs, one map every 5 million years. In between, the two nearest maps are blended, so those shapes are estimates. There is one height about every 110 km, so you see ranges, not single peaks. Heights in the deep past are themselves reconstructions.</p>
   <p>Plate boundaries: today's are from Bird 2003, An updated digital model of plate boundaries, Geochemistry, Geophysics, Geosystems 4(3):1027, doi 10.1029/2001GC000252. Dot size follows relative plate speed. Past boundaries come from the same Merdith model as the dots, one set every 5 million years. They are reconstructions: most ocean floor older than about 200 million years is gone, so older ocean boundaries are largely inferred. Crust blocks: the plate each land dot rides on. Bright dots mark joins between old blocks, not active plate boundaries.</p>
   <p>Earth then (tap a row for its source):</p><ul>
@@ -124,7 +123,7 @@ const ERAS=[[539,485,'Cambrian','#7fa56f'],[485,444,'Ordovician','#2fa48c'],[444
 const EV=[[444,'End-Ordovician extinction','',1,0,1,'about 86% of species lost'],[372,'Late Devonian extinction','',1,1,1,'reef life collapses'],[335,'Pangaea forms','Pangaea',0,0,0,'the continents gather into one'],[252,'Great Dying','Great Dying',1,1,0,'about 96% of species lost'],[201,'Pangaea starts to split','Split',0,0,0,'the Atlantic begins to open'],[66,'Dinosaurs end','K–Pg',1,1,0,'asteroid hits Chicxulub, Mexico; non-bird dinosaurs gone'],[50,'India meets Asia','',0,0,1,'the Himalaya start to rise']];
 // plate boundary types (Bird 2003 classes, order as app/plates.json types)
 const BT={OSR:['Spreading ridge','#3fe0d0'],CRB:['Continental rift','#a6ecd2'],OTF:['Ocean transform','#8a8a8a'],CTF:['Land transform','#cfcfcf'],SUB:['Subduction zone','#ff3b30'],OCB:['Ocean collision','#ff9a3d'],CCB:['Land collision','#c47bff']};
-// reconstructed boundary types (Merdith 2021), order as app/bounds.json
+// reconstructed boundary types (Merdith 2021), order as app/tracks.json
 const PT=[['Spreading ridge or rift','#3fe0d0'],['Transform','#a8a8a8'],['Subduction zone','#ff3b30'],['Other or uncertain','#c47bff']];
 const BLK=['#f2994a','#3f68df','#efc84f','#3fb27a','#b779d6','#e58fb6','#e8615a','#c9a36b'];   // crust block palette, index = plates.json col
 const PLACES=[['Jakarta',106.8,-6.2],['London',-0.1,51.5],['New York',-74,40.7],['São Paulo',-46.6,-23.5],['Cape Town',18.4,-33.9],['Mumbai',72.9,19.1],['Sydney',151.2,-33.9],['Tokyo',139.7,35.7]];
@@ -163,12 +162,12 @@ $('places').innerHTML='<option value="">Pin a place: none</option>'+PLACES.map((
     tx=2*(b*z-c*y),ty=2*(c*x-a*z),tz=2*(a*y-b*x);v[j]=x+w*tx+b*tz-c*ty;v[j+1]=y+w*ty+c*tx-a*tz;v[j+2]=z+w*tz+a*ty-b*tx}
   V.push(v);ok.push(o)});
  $('load').remove();
- if(S.age!=null){age=S.age;view=S.view||view;follow=S.follow!==false;pin=S.pin??-1;flat=!!S.flat;crust=!!S.crust;pbOn=S.pbOn!==false;document.body.classList.toggle('flat',flat);if(flat)relief()}else age=0;
+ if(S.age!=null){age=S.age;view=S.view||view;follow=S.follow!==false;pin=S.pin??-1;flat=!!S.flat;crust=!!S.crust;pbOn=S.pbOn!==false;document.body.classList.toggle('flat',flat);hillBtn();if(flat)relief()}else age=0;
  plates();
  {const h=+(location.hash.match(/t=?(\d+)/)||[])[1];if(h>=0&&/t=?\d/.test(location.hash))age=Math.min(MAX,h)}   // deep link #t=<Ma>
  $('flat').setAttribute('aria-pressed',flat);
  T.value=MAX-age;$('follow').setAttribute('aria-pressed',follow);
- setAge(age,true);resize();requestAnimationFrame(loop);
+ setAge(age,true);resize();requestAnimationFrame(loop);$('fine').click();   // fine dots by default; the coarse ones show until they are loaded, or if they cannot be drawn
 })().catch(e=>{$('load').textContent='Could not load the dots: '+e.message});
 
 // position of dot i at age t (blended), or null
@@ -200,6 +199,7 @@ function moved(p){   // [x, y, z, energy 0 to 1]
   const g=Math.exp(-u*u),d=w.push*w.power*(g-.35*Math.exp(-((u+1.8)**2)))/s;   // out, then a small rebound
   x+=(p[0]*k-c[0])*d;y+=(p[1]*k-c[1])*d;z+=(p[2]*k-c[2])*d;e=Math.max(e,g*w.power)}
  const m=Math.hypot(x,y,z);return[x/m,y/m,z/m,e]}
+function count(){const k=Math.ceil(age/5),n=fineOn?(FD.up||(FD.up=AG.map((_,k)=>FD.last.reduce((s,l)=>s+(l>=k),0))))[k]:P.filter(Boolean).length;$('cnt').textContent=`${n.toLocaleString()} of ${(fineOn?FD.n:N).toLocaleString()} dots placed`}
 function setAge(t,snap){
  const was=age;
  age=Math.max(0,Math.min(MAX,t));
@@ -212,7 +212,7 @@ function setAge(t,snap){
  const e=ERAS.find(e=>age<=e[0]&&age>=e[1])||ERAS[ERAS.length-1];
  $('era').textContent=e[2]+' period';
  const ev=EV.find(v=>Math.abs(v[0]-age)<=8);$('ev').textContent=ev?`${ev[1]}: ${ev[6]}${ev[0]===HIT&&!still()?'. The wave is an illustration, not a simulation':''}`:'';
- $('cnt').textContent=`${P.filter(Boolean).length.toLocaleString()} of ${N.toLocaleString()} dots placed`;
+ count();
  if(follow){let s=[0,0,0];for(const p of P)if(p){s[0]+=p[0];s[1]+=p[1];s[2]+=p[2]}
   const[lo,la]=ll(s);tgt={lon:lo,lat:Math.max(-60,Math.min(60,la))};
   if(snap||matchMedia('(prefers-reduced-motion:reduce)').matches)view={...tgt}}
@@ -248,8 +248,8 @@ function lat(phi,col,w,dash){   // latitude ring
 // mountains: height lines on the flat map, from app/heights.webp (build/relief.py: a 360 x 181 tile every 5 My, grey = metres / 50)
 const LV=[500,1000,2000,3000,4000],RW=360,RH=181;const small=()=>flat&&W<600,SPOTS=[[0,0],[0,-.6],[0,.6],[0,-1.1],[0,1.1],[-.6,0],[.6,0],[-.6,-1.1],[.6,-1.1],[-.6,1.1],[.6,1.1],[0,-2.2],[0,2.2],[-1.1,0],[1.1,0]],spot=[];   // small = flat map on a phone
 const lv=()=>small()?[1000,3000]:LV;
-let RL=null,hills=true,CT=null,ctAge=-1;
-function relief(){   // loaded the first time the flat map is shown
+let RL=null,hillOn=[false,true],CT=null,ctAge=-1;
+function relief(){   // loaded the first time height lines are shown
  if(relief.on)return;relief.on=1;const im=new Image();
  im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const d=x.getImageData(0,0,im.width,im.height).data;
   RL=Array.from({length:101},(_,n)=>{const g=new Uint8Array(RW*RH),ox=n%10*RW,oy=(n/10|0)*RH;for(let j=0;j<RH;j++)for(let i=0;i<RW;i++)g[j*RW+i]=d[4*((oy+j)*im.width+ox+i)];return g});legend()};
@@ -263,13 +263,14 @@ function contours(){   // marching squares on the two nearest maps, blended; kep
  CT=LV.map(L=>{const o=[];   // lon, x per radian, y for each end
   for(let j=0;j<RH-1;j++)for(let i=0;i<RW;i++){const e=i===RW-1?0:i+1,p=G[j*RW+i],q=G[j*RW+e],s=G[(j+1)*RW+e],t=G[(j+1)*RW+i],c=(p>L)|(q>L)<<1|(s>L)<<2|(t>L)<<3;if(!c||c===15)continue;
    const m=[];if((p>L)!==(q>L))m.push([i+(L-p)/(q-p),j]);if((q>L)!==(s>L))m.push([i+1,j+(L-q)/(s-q)]);if((t>L)!==(s>L))m.push([i+(L-t)/(s-t),j+1]);if((p>L)!==(t>L))m.push([i,j+(L-p)/(t-p)]);
-   for(let k=0;k+1<m.length;k+=2)for(const[u,v]of[m[k],m[k+1]])o.push(u-180,row(EX,v),row(EY,v))}
+   for(let k=0;k+1<m.length;k+=2)for(const[u,v]of[m[k],m[k+1]])o.push(u-180,flat?row(EX,v):90-v,flat?row(EY,v):0)}
   return new Float32Array(o)});
 }
 function drawHills(){
- if(ctAge!==age)contours();const k=mk(),lon=view.lon;cx.lineCap='round';
+ if(ctAge!==age||drawHills.f!==flat){drawHills.f=flat;contours()}const k=mk(),lon=view.lon;cx.lineCap='round';
  const sm=small();CT.forEach((o,n)=>{if(!lv().includes(LV[n]))return;cx.beginPath();
-  for(let i=0;i<o.length;i+=6){const l=((o[i]-lon+900)%360)-180,m=l+o[i+3]-o[i];   // both ends on the same side of the map edge
+  if(!flat){for(let i=0;i<o.length;i+=6){const p=proj(xyz(o[i]*R,o[i+1]*R)),q=proj(xyz(o[i+3]*R,o[i+4]*R));if(p[2]<.05||q[2]<.05)continue;cx.moveTo(...scr(p));cx.lineTo(...scr(q))}}
+  else for(let i=0;i<o.length;i+=6){const l=((o[i]-lon+900)%360)-180,m=l+o[i+3]-o[i];   // both ends on the same side of the map edge
    cx.moveTo(W/2+l*R*o[i+1]*k,H/2-o[i+2]*k);cx.lineTo(W/2+m*R*o[i+4]*k,H/2-o[i+5]*k)}
   cx.strokeStyle='#000';cx.globalAlpha=.55;cx.lineWidth=sm?1.6:n?3.4:2.4;cx.stroke();   // dark edge keeps the line readable over the dots
   cx.strokeStyle='#fff';cx.globalAlpha=[.45,.7,.85,.95,1][n];cx.lineWidth=sm?.7:n?1.2:.8;cx.stroke()});
@@ -286,6 +287,77 @@ function trail(i,col,w){
  return pts;
 }
 
+// fine dots: 86,869 land dots of about 1 px, drawn by the graphics chip. Data: app/fine.bin from build/fine.py
+let FL=null,floor=true;const FLOOR=[128,164,196];   // ocean floor dots, app/flow.json from build/flow.py
+let FD=null,fineOn=false,gl=null;
+const VS=`attribute vec3 p;attribute vec4 c;uniform vec2 view,size;uniform float flatMap,scale,dia,px;uniform vec3 mouse;uniform vec4 wc[4],ws[4];varying vec4 col;
+void main(){vec3 v=p;float e=0.;
+ for(int i=0;i<4;i++){if(ws[i].w<=0.)continue;float k=clamp(dot(p,wc[i].xyz),-1.,1.),s=sqrt(1.-k*k),u=(acos(k)-wc[i].w)/ws[i].x;if(s<.001||u>3.||u<-5.)continue;
+  float g=exp(-u*u),d=ws[i].y*ws[i].w*(g-.35*exp(-(u+1.8)*(u+1.8)))/s;v+=(p*k-wc[i].xyz)*d;e=max(e,g*ws[i].w);}
+ v=normalize(v);float sl=sin(view.x),cl=cos(view.x),sf=sin(view.y),cf=cos(view.y);vec3 q;
+ if(flatMap>.5){float l=mod(atan(v.y,v.x)-view.x+3.14159265,6.2831853)-3.14159265,t=asin(.8660254*clamp(v.z,-1.,1.)),t2=t*t,t6=t2*t2*t2;
+  q=vec3(2.*1.7320508*l*cos(t)/(3.*(9.*.003796*t6*t2+7.*.000893*t6+3.*-.081106*t2+1.340264)),t*(.003796*t6*t2+.000893*t6-.081106*t2+1.340264),1.);}
+ else{float a=v.x*cl+v.y*sl,b=v.y*cl-v.x*sl;q=vec3(b,v.z*cf-a*sf,a*cf+v.z*sf);}
+ vec2 s=q.xy*scale;gl_Position=vec4(s/(size*.5),0.,1.);if(q.z<0.||c.a<.02)gl_Position=vec4(2.,2.,2.,1.);
+ float h=mouse.z*.6*smoothstep(0.,1.,1.-length(vec2(size.x*.5+s.x,size.y*.5-s.y)-mouse.xy)/90.);e=max(e,h);
+ gl_PointSize=max(1.,px*dia*(.55+.45*q.z)*(1.+.8*e));col=vec4(mix(c.rgb,vec3(1.),.6*e),c.a*(.45+.55*q.z));}`;
+const FS=`precision mediump float;varying vec4 col;uniform highp float px;void main(){vec2 d=gl_PointCoord-.5;if(px>1.5&&dot(d,d)>.27)discard;gl_FragColor=vec4(col.rgb*col.a,col.a);}`;
+async function loadFine(){
+ const M=300000,b=await(await fetch('fine.bin',{cache:'no-cache'})).arrayBuffer(),lb=new Uint8Array(b,0,M/8),ids=[];for(let i=0;i<M;i++)if(on(lb,i))ids.push(i);
+ const n=ids.length,at0=M/8,o={n,x:new Float32Array(3*n),pl:new Uint16Array(b.slice(at0,at0+2*n)),near:new Uint16Array(b.slice(at0+2*n,at0+4*n)),last:new Uint8Array(b,at0+4*n,n),reg:new Uint8Array(b,at0+5*n,n),cap:n+M,pos:new Float32Array(3*(n+M)),col:new Uint8Array(4*(n+M)),m:n},g=Math.PI*(3-Math.sqrt(5));
+ // shallow sea: the same fine grid, read from the 1 degree map behind the coarse sea dots
+ o.sx=new Float32Array(3*M);o.su=new Float32Array(2*M);for(let i=0;i<M;i++){const z=1-2*(i+.5)/M,r=Math.sqrt(1-z*z),x=r*Math.cos(i*g),y=r*Math.sin(i*g);o.sx.set([x,y,z],3*i);o.su[2*i]=(Math.atan2(y,x)/R+540-.5)%360;o.su[2*i+1]=Math.max(0,Math.min(178.99,90-Math.asin(z)/R-.5))}
+ o.cell=new Uint16Array(360*180);for(let a=0;a<180;a++){const la=(89.5-a)*R,hi=Math.sin(Math.min(Math.PI/2,la+.03)),lw=Math.sin(Math.max(-Math.PI/2,la-.03)),j0=Math.max(0,Math.floor((1-hi)/2*D.seaN)),j1=Math.min(D.seaN-1,Math.ceil((1-lw)/2*D.seaN));for(let l=0;l<360;l++){const v=xyz((l-179.5)*R,la);let b=j0,bd=-2;for(let j=j0;j<=j1;j++){const d=FX[3*j]*v[0]+FX[3*j+1]*v[1]+FX[3*j+2]*v[2];if(d>bd){bd=d;b=j}}o.cell[a*360+l]=b}}
+ {const h0=at0+6*n,hb=new Uint8Array(b,h0,M/8),h=[];for(let i=0;i<M;i++)if(on(hb,i))h.push(i);const h1=h0+M/8+h0%2;o.hn=new Uint16Array(b.slice(h1,h1+2*h.length));o.h=h}   // shelf dots: they ride the plate of the nearest land dot
+ ids.forEach((i,k)=>{const z=1-2*(i+.5)/M,r=Math.sqrt(1-z*z);o.x.set([r*Math.cos(i*g),r*Math.sin(i*g),z],3*k)});
+ const c=document.createElement('canvas');gl=c.getContext('webgl',{premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});if(!gl)throw Error('This browser cannot draw the fine dots');
+ const pr=gl.createProgram();for(const[t,src]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const h=gl.createShader(t);gl.shaderSource(h,src);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(pr,h)}
+ gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);o.u=k=>gl.getUniformLocation(pr,k);o.U=Object.fromEntries(['view','size','flatMap','scale','dia','px','mouse','wc','ws'].map(k=>[k,o.u(k)]));
+ o.bp=gl.createBuffer();o.bc=gl.createBuffer();[['p',o.bp,3,gl.FLOAT,false],['c',o.bc,4,gl.UNSIGNED_BYTE,true]].forEach(([k,bf,m,t,nm])=>{const l=gl.getAttribLocation(pr,k);gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,m,t,nm,0,0)});
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);o.c=c;FD=o}
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function placeFine(){   // same movement as the coarse dots: each dot rides its plate, blended between two maps 5 My apart
+ const q=placeFine.q||(placeFine.q=new Int16Array(Uint8Array.from(atob(D.q),c=>c.charCodeAt(0)).buffer)),mats=k=>{const m=new Float32Array(9*D.np);for(let p=0;p<D.np;p++){const n=4*(k*D.np+p),w=q[n]/32767,x=q[n+1]/32767,y=q[n+2]/32767,z=q[n+3]/32767;m.set([1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y),2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x),2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)],9*p)}return m};
+ let k1=AG.findIndex(a=>a>=age);if(k1<0)k1=AG.length-1;const k0=Math.max(0,AG[k1]===age?k1:k1-1),w=k1===k0?0:(age-AG[k0])/(AG[k1]-AG[k0]),A=mats(k0),B=mats(k1),m=A.map((v,i)=>v+(B[i]-v)*w),pal=REG.map(r=>hex(r[1])),blk=BLK.map(hex),sh=hex(SHALLOW),cb=crust&&PL;
+ for(let i=0;i<FD.n;i++){const j=3*i,p=9*FD.pl[i],x=FD.x[j],y=FD.x[j+1],z=FD.x[j+2],l=FD.last[i],n=FD.near[i];FD.pos[j]=m[p]*x+m[p+1]*y+m[p+2]*z;FD.pos[j+1]=m[p+3]*x+m[p+4]*y+m[p+5]*z;FD.pos[j+2]=m[p+6]*x+m[p+7]*y+m[p+8]*z;
+  const al=l>=k1?1:l>=k0&&w<.5?1-2*w:0,c=seas&&wetN[n]?sh:cb?blk[parseInt(PL.col[n],36)]:pal[FD.reg[i]];FD.col[4*i]=c[0];FD.col[4*i+1]=c[1];FD.col[4*i+2]=c[2];FD.col[4*i+3]=255*al}
+ let m2=FD.n;
+ const put=(x,y,z,c,al)=>{const q=Math.hypot(x,y,z);FD.pos[3*m2]=x/q;FD.pos[3*m2+1]=y/q;FD.pos[3*m2+2]=z/q;FD.col[4*m2]=c[0];FD.col[4*m2+1]=c[1];FD.col[4*m2+2]=c[2];FD.col[4*m2+3]=al;m2++};
+ if(seas){   // which sea dots show is worked out for a sixth of them per frame while playing, for all of them otherwise; all of them move every frame
+  const C=FD.cell,sv=(a,l)=>seaA[C[a*360+l]],depth=(u,v)=>{const l=Math.min(359,u|0),a=v|0,fu=u-l,fv=v-a,l2=(l+1)%360;return(sv(a,l)*(1-fu)+sv(a,l2)*fu)*(1-fv)+(sv(a+1,l)*(1-fu)+sv(a+1,l2)*fu)*fv};
+  const at2=(u,v,z,k)=>{const n=Math.max(1,Math.round(360*k*Math.sqrt(Math.max(0,1-z*z))));return Math.round(v*k)*360*k+Math.floor(u/360*n)%n},lon=(x,y)=>(Math.atan2(y,x)/R+540)%360,col=z=>90-Math.asin(Math.max(-1,Math.min(1,z)))/R;
+  const last=placeFine.l||(placeFine.l=Uint8Array.from(atob(D.last),c=>c.charCodeAt(0))),pl=placeFine.p||(placeFine.p=new Int16Array(Uint8Array.from(atob(D.plate),c=>c.charCodeAt(0)).buffer));
+  const T=FD.sea||(FD.sea={a:new Float32Array(FD.h.length),f:new Float32Array(FD.sx.length/3),ph:0,age:-99}),all=!playing||Math.abs(age-T.age)>1,step=all?1:6,ph=all?0:T.ph;
+  if(all||!T.o2){T.o2=new Uint8Array(720*361);T.c2=new Uint8Array(240*122)}
+  for(let i=ph;i<FD.n;i+=step)if(FD.col[4*i+3]>99){const x=FD.pos[3*i],y=FD.pos[3*i+1],z=FD.pos[3*i+2];T.o2[at2(lon(x,y),col(z),z,2)]=1}   // half-degree cells that hold land: no sea dots there
+  if(all)T.o=T.o2;const h=FD.h,H=h.length;
+  for(let i=0;i<H;i++){const due=all||i%6===ph;if(!due&&!T.a[i])continue;
+   const n=FD.hn[i],l=last[n],al=l>=k1?1:l>=k0&&w<.5?1-2*w:0;if(!al){T.a[i]=0;continue}
+   const p=9*pl[n],g=3*h[i],X=FD.sx[g],Y=FD.sx[g+1],Z=FD.sx[g+2],x=m[p]*X+m[p+1]*Y+m[p+2]*Z,y=m[p+3]*X+m[p+4]*Y+m[p+5]*Z,z=m[p+6]*X+m[p+7]*Y+m[p+8]*Z;
+   if(due){const u=lon(x,y),v=col(z),t=depth((u+359.5)%360,Math.max(0,Math.min(178.99,v-.5)));T.a[i]=t<.35||T.o[at2(u,v,z,2)]?0:ease((t-.35)/.3);if(T.a[i])T.c2[at2(u,v,z,2/3)]=1}
+   if(T.a[i])put(x,y,z,sh,110*al*T.a[i])}
+  if(all)T.c=T.c2;
+  for(let i=ph,M=T.f.length;i<M;i+=step){const u=FD.su[2*i],v=FD.su[2*i+1],z=FD.sx[3*i+2];let t=0;if(seaA[C[(v|0)*360+Math.min(359,u|0)]]||seaA[C[(v+1|0)*360+(u+1|0)%360]]){t=depth(u,v);if(t<.35||T.o[at2((u+.5)%360,v+.5,z,2)]||T.c[at2((u+.5)%360,v+.5,z,2/3)])t=0}T.f[i]=t?ease((t-.35)/.3):0}
+  for(let i=0,M=T.f.length;i<M;i++)if(T.f[i]&&m2<FD.cap)put(FD.sx[3*i],FD.sx[3*i+1],FD.sx[3*i+2],sh,110*T.f[i]);   // shelf with no surviving crust today: fixed dots
+  T.age=age;T.ph=all?0:(ph+1)%6;if(all||!T.ph){T.o=T.o2;T.c=T.c2;T.o2=T.c2=null}}
+ FD.mf=m2;
+ if(floor&&FL){const{q,n:P}=FL,X=FL.x,m=new Float32Array(9*P);   // ocean floor: every dot rides its plate from birth to trench
+  for(let p=0;p<P;p++)for(const[k,f]of[[k0,1-w],[k1,w]]){if(!f)continue;const n=4*(k*P+p),W=q[n]/32767,x=q[n+1]/32767,y=q[n+2]/32767,z=q[n+3]/32767;[1-2*(y*y+z*z),2*(x*y-W*z),2*(x*z+W*y),2*(x*y+W*z),1-2*(x*x+z*z),2*(y*z-W*x),2*(x*z-W*y),2*(y*z+W*x),1-2*(x*x+y*y)].forEach((v,i)=>m[9*p+i]+=v*f)}
+  for(let i=0;i<FL.s.length;i++){const s=FL.s[i],e=FL.e[i],b=FL.pl[i];if(s<k0||e>k1)continue;const al=s>=k1&&e<=k0?1:s===k0&&b&16384?1-w:e===k1&&b&32768?w:0;if(!al||m2>=FD.cap)continue;
+   const p=9*(b&16383),j=3*i;put(m[p]*X[j]+m[p+1]*X[j+1]+m[p+2]*X[j+2],m[p+3]*X[j]+m[p+4]*X[j+1]+m[p+5]*X[j+2],m[p+6]*X[j]+m[p+7]*X[j+1]+m[p+8]*X[j+2],FLOOR,235*al)}}
+ FD.m=m2;
+ for(const[b,v]of[[FD.bp,FD.pos.subarray(0,3*m2)],[FD.bc,FD.col.subarray(0,4*m2)]]){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,v,gl.DYNAMIC_DRAW)}}
+function drawFine(near){
+ const key=[age,seas,crust&&!!PL,floor&&!!FL,!!playing].join();if(FD.key!==key){FD.key=key;placeFine()}
+ const c=FD.c,U=FD.U;if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}
+ gl.viewport(0,0,c.width,c.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+ const sc=flat?mk():rad(),wc=new Float32Array(16),ws=new Float32Array(16);waves.slice(-4).forEach((w,i)=>{wc.set([...w.c.slice(0,3),w.front],4*i);ws.set([w.wide,w.push,0,w.power],4*i)});
+ gl.uniform2f(U.view,view.lon*R,view.lat*R);gl.uniform2f(U.size,W,H);gl.uniform1f(U.flatMap,flat?1:0);gl.uniform1f(U.scale,sc);gl.uniform1f(U.px,dpr);gl.uniform1f(U.dia,Math.max(.9,Math.min(1.8,sc*(flat?.0068:.0034))));
+ gl.uniform3f(U.mouse,near?near[0]:0,near?near[1]:0,near?glow:0);gl.uniform4fv(U.wc,wc);gl.uniform4fv(U.ws,ws);gl.drawArrays(gl.POINTS,0,FD.mf);
+ if(FD.m>FD.mf){gl.uniform1f(U.dia,Math.max(1.3,Math.min(2.4,sc*(flat?.0095:.0048))));gl.drawArrays(gl.POINTS,FD.mf,FD.m-FD.mf)}   // ocean floor: fewer, so a little larger
+
+ cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.drawImage(c,0,0);cx.restore()}
+
 function draw(){
  const now=performance.now();for(const w of waves){w.front=(now-w.t)/1000*w.speed;w.power=ease(1.15*(1-w.front/w.reach))}
  waves=waves.filter(w=>w.front<w.reach);
@@ -296,7 +368,7 @@ function draw(){
  if(flat){const k=mk();for(let f=-90;f<=90;f+=3){const q=ee(Math.PI,f*R);cx.lineTo(W/2+q[0]*k,H/2-q[1]*k)}for(let f=90;f>=-90;f-=3){const q=ee(-Math.PI,f*R);cx.lineTo(W/2+q[0]*k,H/2-q[1]*k)}}
  else cx.arc(W/2,H/2,r,0,7);
  cx.fill();
- if(seas){   // shallow sea as one soft fill: overlapping discs on an offscreen layer, then one opacity
+ if(seas&&!fineOn){   // shallow sea as one soft fill: overlapping discs on an offscreen layer, then one opacity
   const sc=draw.sc||(draw.sc=document.createElement('canvas'));if(sc.width!==cv.width||sc.height!==cv.height){sc.width=cv.width;sc.height=cv.height}sx0:{}const sx=sc.getContext("2d");sx.setTransform(1,0,0,1,0,0);sx.clearRect(0,0,sc.width,sc.height);
   sx.setTransform(dpr,0,0,dpr,0,0);sx.fillStyle=SHALLOW;
   const rr=(flat?mk():r)*Math.sqrt(4*Math.PI/D.seaN)*.22;
@@ -314,13 +386,16 @@ function draw(){
  cx.fillStyle='#ffffff10';
  for(const q of back){const[a,b]=scr(q);cx.fillRect(a-.6,b-.6,1.2,1.2)}
  const dot=(g,col,k=1)=>{cx.fillStyle=col;for(const[q,al]of g){const[a,b]=scr(q);let e=q[3]||0,s=k*ds*(.55+.45*q[2]);if(near){const d=Math.hypot(a-near[0],b-near[1]);if(d<90)e=Math.max(e,.6*glow*ease(1-d/90))}if(e>.03){s*=1+.8*e;hot.push([a,b,s,e*al*(.45+.55*q[2])])}cx.globalAlpha=al*(.45+.55*q[2]);cx.beginPath();cx.arc(a,b,s,0,7);cx.fill()}};
- if(cb){cg.forEach((g,k)=>dot(g,BLK[k]));dot(wet,SHALLOW);dot(sm,'#ffffff',.8)}   // seams: old block joins
- else[...groups,wet].forEach((g,k)=>dot(g,REG[k]?.[1]||SHALLOW));
+  if(fineOn){drawFine(near);if(cb)dot(sm,'#ffffff',.8)}
+ if(cb&&!fineOn){cg.forEach((g,k)=>dot(g,BLK[k]));dot(wet,SHALLOW);dot(sm,'#ffffff',.8)}   // seams: old block joins
+ else if(!fineOn)[...groups,wet].forEach((g,k)=>dot(g,REG[k]?.[1]||SHALLOW));
  cx.fillStyle='#fff';for(const[a,b,s,e]of hot){cx.globalAlpha=.6*e;cx.beginPath();cx.arc(a,b,s,0,7);cx.fill()}cx.globalAlpha=1;
- if(flat&&hills&&RL)drawHills();
- if(pbOn&&PB&&age>0){const f=age/5,k0=f|0,w=f-k0;   // reconstructed boundaries, one set every 5 My, cross-faded; today's own set is drawn below
-  for(const[k,al]of[[k0,1-w],[k0+1,w]]){if(!k||al<.02||k>100)continue;let j=PB.at[k];
-   PB.n[k].forEach((n,c)=>{cx.fillStyle=PT[c][1];for(const e=j+n;j<e;j++){const q=proj(PB.x.subarray(3*j,3*j+3));if(q[2]<0)continue;const[a,b]=scr(q);cx.globalAlpha=.8*al*(.45+.55*q[2]);cx.beginPath();cx.arc(a,b,(small()?.6:Math.max(1,ds*.8))*(.55+.45*q[2]),0,7);cx.fill()}})}
+ if(hillOn[+flat]&&RL)drawHills();
+ if(pbOn&&PB&&age>0){const f=age/5,k0=f|0,w=f-k0;   // reconstructed boundaries: each dot slides from one 5 My step to the next, and fades only where its boundary starts or ends; today's own set is drawn below
+  const fade=Math.min(1,f),v=[0,0,0];
+  for(let c=0;c<4;c++){cx.fillStyle=PT[c][1];for(const i of PB.by[c]){const s=PB.s[i],e=s-PB.l[i]+1,a=k0+1<=s&&k0+1>=e,b=k0<=s&&k0>=e;if(!a&&!b)continue;   // a: there at the older step, b: at the younger one
+   const A=3*(PB.at[i]+s-k0-1),B=A+3,al=fade*(a&&b?1:a?w:1-w),x=PB.x;if(al<.02)continue;for(let d=0;d<3;d++)v[d]=a&&b?x[A+d]*w+x[B+d]*(1-w):x[(a?A:B)+d];const m=Math.hypot(...v);v[0]/=m;v[1]/=m;v[2]/=m;
+   const q=proj(v);if(q[2]<0)continue;const[X,Y]=scr(q);cx.globalAlpha=.8*al*(.45+.55*q[2]);cx.beginPath();cx.arc(X,Y,(small()?.6:Math.max(1,ds*.8))*(.55+.45*q[2]),0,7);cx.fill()}}
   cx.globalAlpha=1}
  const pa=pbOn&&PL?1-age/5:0;   // today's plate boundaries hand over to the reconstructed ones by 5 Mya
  if(pa>0){const bs=PL.types.map(()=>[]);for(let j=0;j<PL.b.length/4;j++){const q=proj(PBX.subarray(3*j,3*j+3));if(q[2]<0)continue;bs[PL.b[4*j+2]].push([q,pa,PL.b[4*j+3]])}
@@ -367,21 +442,25 @@ const label=()=>{$('play').textContent=playing?'Pause':age>0?'Play to today':'Pl
 function stop(){playing=0;label()}
 $('play').onclick=()=>{if(playing)return stop();if(age<=0)setAge(MAX,true);playing=1;$('play').textContent='Pause'};
 $('follow').onclick=e=>{follow=!follow;e.target.setAttribute('aria-pressed',follow);if(follow)setAge(age);save()};
-$('flat').onclick=e=>{flat=!flat;if(flat)relief();legend();document.body.classList.toggle('flat',flat);e.target.setAttribute('aria-pressed',flat);save()};
+$('flat').onclick=e=>{flat=!flat;hillBtn();if(hillOn[+flat])relief();legend();document.body.classList.toggle('flat',flat);e.target.setAttribute('aria-pressed',flat);save()};
 $('pl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pb')pbOn=!pbOn;else crust=b.dataset.c==='1';sync();info();legend();save()};
 function sync(){[...$('pl').querySelectorAll('[data-c]')].forEach(b=>b.setAttribute('aria-pressed',(b.dataset.c==='1')===crust));$('pb').setAttribute('aria-pressed',pbOn)}
 function plates(){fetch('plates.json',{cache:'no-cache'}).then(r=>r.json()).then(p=>{PL=p;SEAM=Uint8Array.from(atob(p.seam),c=>c.charCodeAt(0));PBX=new Float32Array(p.b.length/4*3);
   for(let j=0;j<p.b.length/4;j++)PBX.set(xyz(p.b[4*j]/10*R,p.b[4*j+1]/10*R),3*j);sync();info();legend()}).catch(()=>{$('pl').hidden=true});
- fetch('bounds.json',{cache:'no-cache'}).then(r=>r.json()).then(b=>{const p=new Int16Array(Uint8Array.from(atob(b.p),c=>c.charCodeAt(0)).buffer),x=new Float32Array(p.length/2*3);
-  for(let j=0;j<p.length/2;j++)x.set(xyz(p[2*j]/10*R,p[2*j+1]/10*R),3*j);
-  let a=0;PB={n:b.n,x,at:b.n.map(c=>{const v=a;a+=c[0]+c[1]+c[2]+c[3];return v})};legend()}).catch(()=>{})}
-function legend(){const el=$('leg'),now=PL&&pbOn&&age<2.5,old=PB&&pbOn&&age>=2.5,pa=now||old,h=[],hl=flat&&hills&&RL;
+ fetch('tracks.json',{cache:'no-cache'}).then(r=>r.json()).then(b=>{const p=new Int16Array(Uint8Array.from(atob(b.p),c=>c.charCodeAt(0)).buffer),x=new Float32Array(p.length/2*3);
+  for(let j=0;j<p.length/2;j++)x.set(xyz(p[2*j]/100*R,p[2*j+1]/100*R),3*j);
+  const u8=c=>Uint8Array.from(atob(c),c=>c.charCodeAt(0)),l=u8(b.l),by=[[],[],[],[]];let a=0;[...b.k].forEach((k,i)=>by[k].push(i));PB={s:u8(b.s),l,by,x,at:Array.from(l,n=>{const v=a;a+=n;return v})};legend()}).catch(()=>{})}
+function legend(){const el=$('leg'),now=PL&&pbOn&&age<2.5,old=PB&&pbOn&&age>=2.5,pa=now||old,h=[],hl=hillOn[+flat]&&RL;
  if(old)h.push(`<p><b>Plate boundaries, reconstructed</b> · Merdith 2021</p><ul>${PT.map(t=>`<li><i style="background:${t[1]}"></i>${t[0]}</li>`).join('')}</ul>`);
  if(now)h.push(`<p><b>Plate boundaries today</b> · Bird 2003</p><ul>${PL.types.map(t=>`<li><i style="background:${BT[t][1]}"></i>${BT[t][0]}</li>`).join('')}</ul>`);
  if(crust&&PL)h.push(`<p${pa?' style="margin-top:4px"':''}><b>Crust blocks</b> (Merdith 2021). <i style="background:#fff"></i>Old block joins, not active plate boundaries</p>`);
  if(hl)h.push(`<p${h.length?' style="margin-top:4px"':''}><b>Height lines</b> at ${lv().slice(0,-1).map(v=>v.toLocaleString('en')).join(', ')} and ${lv().at(-1).toLocaleString('en')} m, approximate</p>`);
  el.hidden=!h.length;const t=h.join('');if(el.innerHTML!==t&&legend.t!==t){el.innerHTML=t;legend.t=t}}
-$('hills').onclick=e=>{hills=!hills;e.target.setAttribute('aria-pressed',hills);legend()};
+$('hills').onclick=()=>{hillOn[+flat]=!hillOn[+flat];hillBtn();if(hillOn[+flat])relief();legend()};
+function hillBtn(){$('hills').setAttribute('aria-pressed',hillOn[+flat])}
+fetch('flow.json',{cache:'no-cache'}).then(r=>r.json()).then(f=>{const u8=c=>Uint8Array.from(atob(c),c=>c.charCodeAt(0)),p=new Int16Array(u8(f.x).buffer),x=new Float32Array(p.length/2*3);for(let i=0;i<p.length/2;i++)x.set(xyz(p[2*i]/100*R,p[2*i+1]/100*R),3*i);FL={n:f.np,q:new Int16Array(u8(f.q).buffer),pl:new Uint16Array(u8(f.pl).buffer),s:u8(f.s),e:u8(f.e),x}}).catch(()=>{$('floor').hidden=true});
+$('floor').onclick=e=>{floor=!floor;e.target.setAttribute('aria-pressed',floor)};
+$('fine').onclick=async()=>{const b=$('fine');if(!FD){b.disabled=true;b.textContent='Loading…';try{await loadFine()}catch(x){b.textContent='Fine dots not available';b.title=x.message;return}b.disabled=false;b.textContent='Fine dots'}fineOn=!fineOn;b.setAttribute('aria-pressed',fineOn);count()};
 $('seas').onclick=e=>{seas=!seas;e.target.setAttribute('aria-pressed',seas);info()};
 $('pm').onclick=e=>{const m=e.target.dataset?.m;if(!m)return;paths=m;[...$('pm').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))};
 $('spd').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;shown[k]=!shown[k];b.setAttribute('aria-pressed',shown[k]);if(paths==='off')$('pm').children[1].click()};
